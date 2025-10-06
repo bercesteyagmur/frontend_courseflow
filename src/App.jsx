@@ -1,35 +1,37 @@
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import Landing from './pages/Landing';
+import Header from './components/Header';
+import Footer from './components/Footer';
+/*
+install react-router-dom packae
+npm install react-router-dom
+for vite 7, we need Node >=20.19.0 veya 22.12.0
+to controll the node version write:
+node -v
+then Import the BrowserRouter and Router components
+*/
 
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+
+function App() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <BrowserRouter>
+      <Header />
+      <Routes>
+        <Route path="/"element={<Landing />} />
+      </Routes>
+      <Footer />
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
+
+/*
+When the application first runs, React always starts from App.jsx.
+to learn more about routing, visit:
+https://www.w3schools.com/react/react_router.asp
+*/
