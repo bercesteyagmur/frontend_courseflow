@@ -1,159 +1,52 @@
 
-/* FIRST SECTION */
-.first-section{
-    position: relative;
-    padding: 56px 16px 80px;
-    background: #eef2ff;
-    border-top: solid #dfe3f0;
-    border-radius: 12px;
-    
-  }
-  
-  .available{
-    
-    background: #4d4b4b;
-    color: #fff;
-    padding: 15px 20px;
-    border-radius: 15px;
-    font-weight: bold;
-     font-size: 0.875rem;  
-  }
-  
-  .title{
-    text-align: center;
-    font-weight: bold;
-    font-size:  1.875rem;
-  }
-  
-  .desc{
-    color: #6b7280;
-    font-size: 18px; 
-  }
-  
-  .calc-left-up,
-  .chalk-right-up,
-  .book-corner{
-    position: absolute;
-  }
-  
-.calc-left-up {
-    left: -10px;
-    top: -20px;
-    width: 160px;
-  }
-
-  .chalk-right-up {
-    right: -40px;
-    top: -50px;
-    width: 230px;
-    transform: rotate(-6deg);
-  }
-  
-
-  .book-corner {
-    right: -10px;
-    bottom: -90px;
-    width: 190px;
-  }
-
-  /* SECOND SECTION */
-  
-  .second {
-    text-align: center;
-  }
-
-  .second-title {
-    font-size: 2rem;
-    font-weight: bold;
-  }
-  
-  .cards {
-    display: flex;
-    gap: 25px;
-  }
-  
-  .card {
-    width: 500px;
-    border: solid #d6d0d0;
-    border-radius: 10px;
-    background: #fff;
-  }
-  
-
-.card-img {
-  width: 50px;
+.course-author {
+  font-size: 0.8rem;
+  color: #6b7280;
 }
 
-/* THIRD SECTION */
-
-/* container 
-.course-cards-container {
-  max-width: 1200px; 
+.section1 {
+  border-radius: 12px;
+  background: #eef2ff;     
 }
-*/
+.title { text-align: center; }
 
-.third-title {
-  font-size: 1.5rem;
-  text-align: left; 
-}
-
-.cards-wrapper {
-  display: flex;
-  gap: 25px;
-  justify-content: center;
-}
-
-.course-card {
-  background: #fff;        
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  width: 250px;    
-  padding: 20px;
-  text-align: left;
-
-}
-
-/* to show like thumbnaik*/
-.course-img {
-  height: 150px;
-}
-
-/* FOURTH SECTION */
-
-.fourth-title {
-  font-size: 1.5rem;
-  text-align: left; 
-}
-
-.reviews {
-  margin: 60px 0;
-  
-}
-
-.reviews-list {
-  display: flex;
-  justify-content: center;
-  gap: 25px;      
-}
-
-.review-card {
-  background: #fff;
-  border:solid #ddd;
-  border-radius: 10px;
-  padding: 30px;
-  width: 300px;      
-}
-
-.stars {
-  width: 100px; 
-  margin-bottom: 12px; 
-}
-
-/* FIFTH SECTION */
-
-.fifth-section {
-  background: url("../../public/img/ellipse.png") no-repeat center top;
-  background-size: cover;
+.desc {
+  font-size: 1.05rem;
+  color: #6b7280;
   text-align: center;
-  padding: 100px 20px;
+  max-width: 720px;
+  margin: auto;
 }
+
+.available {
+  display: inline-block;
+  background: #333;
+  color: #fff;
+  padding: 8px 15px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+
+.calc, .chalk, .book { position: absolute; }
+.calc  { left: -10px; top: -20px; width: 150px; }
+.chalk { right: -40px; top: -50px; width: 220px; transform: rotate(-6deg); }
+.book  { right: -10px; bottom: -90px; width: 180px; }
+
+/* Reviews cards */
+.simple-review {
+  padding: 20px;
+}
+.stars-wrap {
+  margin-bottom: 8px;}
+.stars-img {
+  width: 110px; }
+.quote { 
+  font-style: italic; 
+  margin-bottom: 10px;}
+.review-name { 
+  font-weight: 600; }
+.review-role { 
+  color: #6b7280; 
+  font-size: 0.9rem; }
