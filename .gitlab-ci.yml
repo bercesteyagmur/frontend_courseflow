@@ -2,7 +2,6 @@ stages:
   - install
   - lint
   - build
-  - deploy
 
 variables:
   NODE_VERSION: "18"
@@ -15,14 +14,29 @@ install_dependencies:
       - node_modules/
   script:
     - npm ci
+  artifacts:
+    paths:
+      - node_modules/
 
 lint_code:
   stage: lint
+  cache:
+    key: frontend-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+    policy: pull
+  dependencies:
+    - install_dependencies
   script:
     - npm run lint
 
 build_project:
   stage: build
+  cache:
+    key: frontend-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+    policy: pull
   dependencies:
     - install_dependencies
   script:
