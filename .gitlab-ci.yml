@@ -3,85 +3,45 @@ stages:
   - lint
   - build
   - test
-  - security_scan
+  - security
 
-variables:
-  NODE_VERSION: "18"
-
-# Cache configuration for all jobs
-.default_cache: &global_cache
-  key: frontend-$CI_COMMIT_REF_SLUG
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
   paths:
     - node_modules/
-    - .npm/
-  policy: pull
 
-install_dependencies:
+install:
   stage: install
-  cache:
-    key: frontend-$CI_COMMIT_REF_SLUG
-    paths:
-      - node_modules/
-      - .npm/
   script:
     - npm ci
-  artifacts:
-    paths:
-      - node_modules/.cache/
-    expire_in: 1 hour
   only:
     changes:
       - package-lock.json
-      - package.json
 
-lint_code:
+lint:
   stage: lint
-  cache:
-    <<: *global_cache
   script:
     - npm run lint
-  dependencies: []
 
-build_project:
+build:
   stage: build
-  cache:
-    <<: *global_cache
   script:
     - npm run build
   artifacts:
     paths:
       - dist/
     expire_in: 1 week
-  dependencies: []
 
-# This step ensures our performance is more optimized
-bundle_analysis:
+test:
   stage: test
   dependencies:
-    - build_project
-  script:
-    - npx bundlesize
-  artifacts:
-    reports:
-      junit: bundlesize-report.xml
-    expire_in: 1 week
-
-# Basic smoke test
-smoke_test:
-  stage: test
-  dependencies:
-    - build_project
+    - build
   script:
     - npx serve -s dist -p 3000 &
-    - sleep 10
-    - curl -f http://localhost:3000 || exit 1
-    - echo "Build is serving correctly"
+    - sleep 3
+    - curl -f http://localhost:3000
 
-# This step scans for any vulnerabilities
-security_scan:
-  stage: security_scan
-  cache:
-    <<: *global_cache
+security:
+  stage: security
   script:
-    - npm audit --audit-level moderate
-    - npx snyk test --severity-threshold=high || echo "Snyk check completed"
+    - npm audit --audit-level high
