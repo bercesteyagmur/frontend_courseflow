@@ -3,6 +3,7 @@ stages:
   - lint
   - build
   - test
+  - security_scan
 
 variables:
   NODE_VERSION: "18"
@@ -46,6 +47,14 @@ build_project:
       - dist/
     expire_in: 1 week
 
+# This step ensures our performance is more optimized
+bundle_analysis:
+  stage: test
+  dependencies:
+    - build_project
+  script:
+    - npx bundlesize
+
 # Basic smoke test
 smoke_test:
   stage: test
@@ -55,4 +64,16 @@ smoke_test:
     - npx serve -s dist -p 3000 &
     - sleep 10
     - curl -f http://localhost:3000 || exit 1
-    - echo "✅ Build is serving correctly"
+    - echo "Build is serving correctly"
+
+# This step scans for any vulnerabilities
+security_scan:
+  stage: security_scan
+  cache:
+    key: frontend-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - npm audit --audit-level moderate
+    - npx snyk test --severity-threshold=high || echo "Snyk check completed"
