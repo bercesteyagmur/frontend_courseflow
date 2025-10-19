@@ -114,6 +114,8 @@ smoke_test:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 # Security vulnerability scan
+# NB! Our solution has critical issues, which the security_scan catches, however for now it is allowed to fail
+# Remove said line eventually once said issues are fixed
 security_scan:
   stage: security
   image: node:${NODE_VERSION}
