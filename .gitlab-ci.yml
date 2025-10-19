@@ -8,44 +8,51 @@ stages:
 variables:
   NODE_VERSION: "18"
 
+# Cache configuration for all jobs
+.default_cache: &global_cache
+  key: frontend-$CI_COMMIT_REF_SLUG
+  paths:
+    - node_modules/
+    - .npm/
+  policy: pull
+
 install_dependencies:
   stage: install
   cache:
     key: frontend-$CI_COMMIT_REF_SLUG
     paths:
       - node_modules/
+      - .npm/
   script:
     - npm ci
   artifacts:
     paths:
-      - node_modules/
+      - node_modules/.cache/
     expire_in: 1 hour
+  only:
+    changes:
+      - package-lock.json
+      - package.json
 
 lint_code:
   stage: lint
-  dependencies: []
   cache:
-    key: frontend-$CI_COMMIT_REF_SLUG
-    paths:
-      - node_modules/
-    policy: pull
+    <<: *global_cache
   script:
     - npm run lint
+  dependencies: []
 
 build_project:
   stage: build
-  dependencies: []
   cache:
-    key: frontend-$CI_COMMIT_REF_SLUG
-    paths:
-      - node_modules/
-    policy: pull
+    <<: *global_cache
   script:
     - npm run build
   artifacts:
     paths:
       - dist/
     expire_in: 1 week
+  dependencies: []
 
 # This step ensures our performance is more optimized
 bundle_analysis:
@@ -54,6 +61,10 @@ bundle_analysis:
     - build_project
   script:
     - npx bundlesize
+  artifacts:
+    reports:
+      junit: bundlesize-report.xml
+    expire_in: 1 week
 
 # Basic smoke test
 smoke_test:
@@ -70,10 +81,7 @@ smoke_test:
 security_scan:
   stage: security_scan
   cache:
-    key: frontend-$CI_COMMIT_REF_SLUG
-    paths:
-      - node_modules/
-    policy: pull
+    <<: *global_cache
   script:
     - npm audit --audit-level moderate
     - npx snyk test --severity-threshold=high || echo "Snyk check completed"
