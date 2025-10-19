@@ -1,0 +1,43 @@
+stages:
+  - install
+  - lint
+  - build
+  - deploy
+
+variables:
+  NODE_VERSION: "18"
+
+install_dependencies:
+  stage: install
+  cache:
+    key: frontend-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+  script:
+    - npm ci
+
+lint_code:
+  stage: lint
+  script:
+    - npm run lint
+
+build_project:
+  stage: build
+  dependencies:
+    - install_dependencies
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+
+# Basic smoke test
+smoke_test:
+  stage: build
+  script:
+    - npm run build
+    - npx serve -s dist -p 3000 &
+    - sleep 10
+    - curl -f http://localhost:3000 || exit 1
+    - echo "✅ Build is serving correctly"
