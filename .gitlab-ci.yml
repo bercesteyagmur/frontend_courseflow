@@ -2,6 +2,7 @@ stages:
   - install
   - lint
   - build
+  - test
 
 variables:
   NODE_VERSION: "18"
@@ -17,40 +18,40 @@ install_dependencies:
   artifacts:
     paths:
       - node_modules/
+    expire_in: 1 hour
 
 lint_code:
   stage: lint
+  dependencies: []
   cache:
     key: frontend-$CI_COMMIT_REF_SLUG
     paths:
       - node_modules/
     policy: pull
-  dependencies:
-    - install_dependencies
   script:
     - npm run lint
 
 build_project:
   stage: build
+  dependencies: []
   cache:
     key: frontend-$CI_COMMIT_REF_SLUG
     paths:
       - node_modules/
     policy: pull
-  dependencies:
-    - install_dependencies
   script:
     - npm run build
   artifacts:
     paths:
       - dist/
-    expire_in: 1 hour
+    expire_in: 1 week
 
 # Basic smoke test
 smoke_test:
-  stage: build
+  stage: test
+  dependencies:
+    - build_project
   script:
-    - npm run build
     - npx serve -s dist -p 3000 &
     - sleep 10
     - curl -f http://localhost:3000 || exit 1
