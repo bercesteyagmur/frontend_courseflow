@@ -1,0 +1,14 @@
+.navbar {
+  z-index: 2000;
+}
+
+.signup-btn.btn:hover {
+  background: #000;
+  color: #fff;
+}
+
+.signin-btn.btn:hover {
+  background: #fff;
+  color: #000;
+}
+
