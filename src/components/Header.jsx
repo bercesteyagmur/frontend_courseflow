@@ -6,7 +6,7 @@ export default function Header() {
   return (
     <header className="header">
       <nav
-        className="navbar navbar-expand-lg custom-navbar border-bottom"
+        className="navbar navbar-expand-lg navbar-light custom-navbar border-bottom"
         style={{ padding: '1.2rem' }}
       >
         <div className="container-fluid">
@@ -19,7 +19,7 @@ export default function Header() {
               src="/img/heroicons-outline_book-open.png"
               alt="CourseFlow logo"
               className="brand-logo"
-              style={{ width: 35 }}
+              style={{ width: 45 }}
             />
             <span className="brand-text" style={{fontWeight: 500, color: '#4b0a65' }}>
               CourseFlow

@@ -30,9 +30,9 @@
 
 
 .calc, .chalk, .book { position: absolute; }
-.calc  { left: -10px; top: -20px; width: 150px; }
-.chalk { right: -40px; top: -50px; width: 220px; transform: rotate(-6deg); }
-.book  { right: -10px; bottom: -90px; width: 180px; }
+.calc  { left: -5px; top: -20px; width: 200px; transform: rotate(-20deg);}
+.chalk { right: -70px; top: -70px; width: 280px; transform: rotate(-6deg); }
+.book  { right: -10px; bottom: -110px; width: 180px; }
 
 /* Reviews cards */
 .simple-review {
@@ -50,3 +50,28 @@
 .review-role { 
   color: #6b7280; 
   font-size: 0.9rem; }
+
+ 
+
+.scroll-row {
+  display: flex;
+  gap: 1rem;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  padding: 1rem 2rem;
+}
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  background: white;
+  border: 3px solid #ccc;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  cursor: pointer;
+  width: 45px;
+  height: 45px;
+  z-index: 1000; 
+}
+.scroll-btn.left { left: 5px; }
+.scroll-btn.right { right: 3px; }
+

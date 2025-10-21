@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import "./Landing.css";
 
@@ -8,18 +8,22 @@ function Landing() {
   let courses = [
     { id: 1, title: "Python for Beginners", lessons: "10 Lessons", author: "Kevin Mitnick",  img: "/img/pyt.png" },
     { id: 2, title: "History for Nerds",    lessons: "1526 Lessons", author: "A. Lindner",   img: "/img/history.png" },
-    { id: 3, title: "Fashion Design for Chads", lessons: "82 Lessons", author: "J. W. Anderson", img: "/img/fash_des.png" }
+    { id: 3, title: "Fashion Design for Chads", lessons: "82 Lessons", author: "J. W. Anderson", img: "/img/fash_des.png" },
+    { id: 4, title: "UX Design Basics", lessons: "15 Lessons", author: "Don Norman", img: "../../public/img/uxdesign.jpg" }
   ];
 
+// TO DO:  After the courses are created, each course card should be clickable
+// and include a hover effect
   let courseCards = [];
   for (let i = 0; i < courses.length; i++) {
     courseCards.push(
       <div className="col-12 col-md-6 col-lg-4" key={courses[i].id}>
-        <div className="card h-100">
+        <div className="card">
           <img
             src={courses[i].img}
             alt={courses[i].title}
-            className="card-img-top"
+            className="card-img"
+            //TO DO: make images thumbnails
             style={{ height: 180, objectFit: "cover" }}
           />
           <div className="card-body text-center">
@@ -45,9 +49,9 @@ function Landing() {
   for (let i = 0; i < reviews.length; i++) {
     reviewsCards.push(
       <div className="col-12 col-md-6 col-lg-4" key={reviews[i].id}>
-        <div className="card h-100 text-center simple-review">
+        <div className=" card text-center simple-review">
           <div className="stars-wrap">
-            <img src="/img/stars.png" alt="rating stars" className="stars-img" />
+            <img src="/img/stars.png" alt="stars" className="stars-img" />
           </div>
           <blockquote className="quote">“{reviews[i].quote}”</blockquote>
           <div className="review-name">{reviews[i].name}</div>
@@ -56,6 +60,20 @@ function Landing() {
       </div>
     );
   }
+
+const scrollRef = useRef(null);
+
+
+  const handleScroll = (e) => {
+    const dir = e.currentTarget.dataset.scroll;
+   const box =scrollRef.current;
+   const cardWidth = 320 +16;
+    box.scrollBy({
+    left: dir == "back" ? -cardWidth : cardWidth,
+      behavior: "smooth",
+    });
+  };
+
 
   return (
     <>
@@ -86,7 +104,7 @@ function Landing() {
                 <div className="card-body d-flex flex-column align-items-center">
                   <img src="/img/map.png" alt="map" className="mb-2" />
                   <h3 className="h5">Personal RoadMap</h3>
-                  <p>Create your own roadmap, etc etc</p>
+                  <p>Create your own roadmap</p>
                   <button className="btn btn-outline-primary">Create RoadMap</button>
                 </div>
               </div>
@@ -121,9 +139,22 @@ function Landing() {
 
       {/* SECTION 3 */}
       <section className="section3 py-5 bg-light">
-        <div className="container">
+        <div className="container-fluid position-relative">
           <h2 className="title h4 mb-4 text-start">Explore our courses</h2>
-          <div className="row g-3">{courseCards}</div>
+          
+   
+   <button data-scroll="back" className="scroll-btn left" onClick={handleScroll} >
+          ←
+    </button>
+    
+    <button data-scroll="forward" className="scroll-btn right" onClick={handleScroll} >
+          →
+    </button>
+
+    <div className="scroll-row" ref={scrollRef}>
+    {courseCards}
+      </div>
+
         </div>
       </section>
 
