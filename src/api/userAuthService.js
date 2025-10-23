@@ -1,0 +1,57 @@
+import axios from "axios";
+import { appConstants } from "../util/constants";
+const BASE_URL = appConstants.BASE_URL;
+
+import API, { setAccessToken } from "./API.js";
+import { getRolesFromToken } from "./Jwt.js";
+
+export const registerUser = async (
+  firstName,
+  lastName,
+  email,
+  password,
+  role = "STUDENT"
+) => {
+  try {
+    const response = await axios.post(
+      `${BASE_URL}/user/auth/register`,
+      { firstName, lastName, email, password, role },
+      { withCredentials: true, responseType: "text" }
+    );
+    return response;
+  } catch (error) {
+    console.error("Error registering user:", error);
+    throw error;
+  }
+};
+
+export const loginUser = async (email, password, setAuth) => {
+  const response = await API.post(
+    "/user/auth/login",
+    { email, password }
+  );
+
+  const accessToken = response?.data;
+  const roles = getRolesFromToken(accessToken);
+  setAuth({email, roles, accessToken})
+
+  return response;
+};
+
+export const getUserData = async () => {
+  try {
+    const response = await API.get("/user/profile");
+    return response;
+  } catch (error) {
+    console.error("Error fetching user data:", error);
+    throw error;
+  }
+};
+
+export const getTeacherContent = async () => {
+  return API.get("/teacher/content/get");
+};
+
+export const getAllContent = async (axiosPrivate) => {
+  return axiosPrivate.get("/teacher/content/all");
+};
