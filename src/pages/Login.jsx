@@ -1,0 +1,109 @@
+import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { loginUser } from "../api/userAuthService.js";
+import { useAuth } from "../hooks/useAuth.js";
+
+export const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
+  const { setAuth, persist, setPersist } = useAuth();
+
+  const togglePersist = () => setPersist((prev) => !prev);
+
+  useEffect(() => {
+    localStorage.setItem("persist", JSON.stringify(persist));
+  }, [persist]);
+
+  const onSubmitHandler = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const response = await loginUser(email, password, setAuth);
+      if (response.status === 200) {
+        toast.success("Logged in successfully");
+        navigate("/profile");
+      } else {
+        toast.error("Invalid credentials");
+      }
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data ||
+        error.message ||
+        "Login failed";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page">
+      <div className="card auth-card">
+        <div className="card-body p-4">
+          <h2 className="h3 text-center mb-4">Login</h2>
+
+          <form onSubmit={onSubmitHandler} noValidate>
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">Email</label>
+              <input
+                type="email"
+                id="email"
+                className="form-control"
+                placeholder="Enter email"
+                required
+                onChange={(e) => setEmail(e.target.value)}
+                autoFocus
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="password" className="form-label">Password</label>
+              <input
+                type="password"
+                id="password"
+                className="form-control"
+                placeholder="Enter password"
+                required
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="d-flex justify-content-between mb-3">
+              <Link to="/reset-password" className="text-decoration-none">
+                Forgot Password?
+              </Link>
+              <div>
+                Don’t have an account? <Link to="/signup">Sign up</Link>
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-success w-100" disabled={loading}>
+              {loading ? "Signing in..." : "Sign in"}
+            </button>
+
+            <div className="form-check mt-3">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="trustDevice"
+                onChange={togglePersist}
+                checked={persist}
+              />
+              <label className="form-check-label" htmlFor="trustDevice">
+                Trust This Device
+              </label>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
