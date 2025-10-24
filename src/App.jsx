@@ -17,6 +17,7 @@ function App() {
     <BrowserRouter>
       <Header />
       <ToastContainer />
+      <ToastContainer />
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Landing />} />
