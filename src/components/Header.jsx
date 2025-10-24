@@ -1,8 +1,20 @@
-import React from 'react'
-import { NavLink, Link } from 'react-router-dom'
-import './Header.css'
+// src/components/Header.jsx
+import { NavLink, Link } from 'react-router-dom';
+import './Header.css';
+import { useNavigate } from 'react-router-dom';
+import useLogout from '../hooks/useLogout';
+import useAuth from '../hooks/useAuth';
 
 export default function Header() {
+  const { auth } = useAuth();
+  const navigate = useNavigate();
+  const logout = useLogout();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
   return (
     <header className="header">
       <nav
@@ -21,12 +33,12 @@ export default function Header() {
               className="brand-logo"
               style={{ width: 45 }}
             />
-            <span className="brand-text" style={{fontWeight: 500, color: '#4b0a65' }}>
+            <span className="brand-text" style={{ fontWeight: 500, color: '#4b0a65' }}>
               CourseFlow
             </span>
           </Link>
 
-          {/*Hamburger menu */}
+          {/* Hamburger menu */}
           <button
             className="navbar-toggler"
             type="button"
@@ -39,44 +51,57 @@ export default function Header() {
             <span className="navbar-toggler-icon"></span>
           </button>
 
-          {/* Nav Links - buttons*/}
+          {/* Right side */}
           <div className="collapse navbar-collapse" id="navbarSupportedContent">
             <ul className="navbar-nav ms-auto mb-2 mb-lg-0 nav-links">
-              <li className="nav-item auth-buttons"
-                style={{ display: 'flex', gap: '2rem' }}
-              >
+              <li className="nav-item auth-buttons" style={{ display: 'flex', gap: '2rem' }}>
+                {auth?.accessToken ? (
+                  <>
+                    <span className="navbar-text" style={{ fontWeight: 500 }}>
+                      Hello, {auth?.email}
+                    </span>
+                    <button
+                      className="btn btn-dark"
+                      style={{ fontWeight: 500, border: '1px solid #000' }}
+                      onClick={handleLogout}
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <NavLink
+                      to="/signup"
+                      className="btn"
+                      style={{
+                        background: '#fff',
+                        color: '#000',
+                        border: '1px solid #000',
+                        fontWeight: 500,
+                      }}
+                    >
+                      Sign up
+                    </NavLink>
 
-                <NavLink
-                  to="/signup"
-                  className="btn signup-btn"
-                  style={{
-                    background: '#fff',
-                    color: '#000',
-                    border: '1px solid #000',
-                    fontWeight: 500,
-                  }}
-                >
-                  Sign up
-                </NavLink>
-                
-                <NavLink
-                  to="/signin"
-                  className="btn signin-btn"
-                  style={{
-                    background: '#000',
-                    color: '#fff',
-                    border: '1px solid #000',
-                    fontWeight: 500,
-                  }}
-                >
-                  Sign in
-                </NavLink>
-
+                    <NavLink
+                      to="/login"
+                      className="btn"
+                      style={{
+                        background: '#000',
+                        color: '#fff',
+                        border: '1px solid #000',
+                        fontWeight: 500,
+                      }}
+                    >
+                      Log in
+                    </NavLink>
+                  </>
+                )}
               </li>
             </ul>
           </div>
         </div>
       </nav>
     </header>
-  )
+  );
 }

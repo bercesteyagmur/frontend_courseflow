@@ -1,1 +1,18 @@
 #root {  overflow-x: clip; }
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 3.5rem;
+  padding-bottom: 2rem;
+}
+
+.auth-card {
+  width: 520px;
+  max-width: 92%;
+  border: 2px solid #198754;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
