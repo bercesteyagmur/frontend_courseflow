@@ -1,4 +1,3 @@
-import axios from "axios";
 import useAuth from "./useAuth";
 import { axiosPublic } from "../api/API";
 import { getRolesFromToken } from "../api/Jwt";
@@ -7,7 +6,9 @@ import { getRolesFromToken } from "../api/Jwt";
 //it will call the /refresh-token endpoint and update the auth context with the new access token
 //it will return the new access token
 const useRefreshToken = () => {
-  const { auth, setAuth } = useAuth();
+
+  // auth  variable will be needed to set the new access token in the auth context.
+  const { setAuth } = useAuth();
   const refresh = async () => {
     const response = await axiosPublic.post("/user/auth/refresh-token",null,{ withCredentials: true 
     });

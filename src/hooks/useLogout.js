@@ -7,7 +7,7 @@ const useLogout = () => {
     const logout = async () => {
         setAuth({});
         try {
-            const response = await axiosPublic.post('/user/auth/logout', {}, { withCredentials: true });
+             await axiosPublic.post('/user/auth/logout', {}, { withCredentials: true });
         } catch (error) {
             console.error("Logout failed: ", error);
         }
