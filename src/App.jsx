@@ -1,14 +1,16 @@
-// src/App.jsx
-import './App.css'
-import Landing from './pages/Landing';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import "./App.css";
+import { Login } from "./pages/Login";
+import Signup from "./pages/Signup";
+import Landing from "./pages/Landing";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
-import { Login } from './pages/Login';
-import Signup from './pages/Signup';
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { UnAuthorized } from "./components/UnAuthorized";
+import RequiredAuth from "./components/RequiredAuth";
+import { Profile } from "./components/Profile";
+import PersistLogin from "./components/PersistLogin";
 
 function App() {
   return (
@@ -16,13 +18,32 @@ function App() {
       <Header />
       <ToastContainer />
       <Routes>
+        {/* Public Routes */}
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/unauthorized" element={<UnAuthorized />} />
+
+        {/* Protected Routes */}
+        <Route element={<PersistLogin />}>
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />}>
+            <Route path="/profile" element={<Profile />} />
+          </Route>
+
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+          </Route>
+        </Route>
       </Routes>
+
       <Footer />
     </BrowserRouter>
   );
 }
 
 export default App;
+
+/*
+When the application first runs, React always starts from App.jsx.
+To learn more about routing, visit:
+https://www.w3schools.com/react/react_router.asp
+*/

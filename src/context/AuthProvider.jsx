@@ -1,12 +1,24 @@
-import js from "@eslint/js";
 import { createContext, useState } from "react";
-import json from "json-bigint";
 
 const AuthContext = createContext({});
 
 export const AuthProvider = ({ children }) => {
   const [auth, setAuth] = useState({});
-  const [persist, setPersist] = useState(json.parse(localStorage.getItem("persist")) || false);
+  
+  // Safe initialization of persist state from localStorage
+  const [persist, setPersist] = useState(() => {
+    try {
+      const stored = localStorage.getItem("persist");
+      // Check for null, undefined, or the literal string "undefined"
+      if (!stored || stored === "undefined") {
+        return false;
+      }
+      return JSON.parse(stored);
+    } catch (error) {
+      console.error("Error parsing persist from localStorage:", error);
+      return false;
+    }
+  });
 
   return (
     <AuthContext.Provider value={{ auth, setAuth,persist,setPersist }}>

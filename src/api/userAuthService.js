@@ -10,6 +10,7 @@ export const registerUser = async (
   lastName,
   email,
   password,
+  // this should not be hardcoded in production code!!!!!
   role = "STUDENT"
 ) => {
   try {
