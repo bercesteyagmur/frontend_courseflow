@@ -2,6 +2,7 @@ import axios from "axios";
 import { appConstants } from "../util/constants";
 const BASE_URL = appConstants.BASE_URL;
 
+import { getAccountVerifiedFromToken } from "./Jwt.js";
 import API, { setAccessToken } from "./API.js";
 import { getRolesFromToken } from "./Jwt.js";
 
@@ -26,10 +27,10 @@ export const registerUser = async (
   }
 };
 
-export const loginUser = async (email, password, setAuth) => {
+export const loginUser = async (email, password, setAuth, persist = false) => {
   const response = await API.post(
     "/user/auth/login",
-    { email, password },
+    { email, password, persist },
     { responseType: "text" }
   );
 
@@ -37,7 +38,9 @@ export const loginUser = async (email, password, setAuth) => {
   setAccessToken(accessToken);
 
   const roles = getRolesFromToken(accessToken);
-  setAuth({ email, roles, accessToken });
+  const isVerified = getAccountVerifiedFromToken(accessToken);
+  setAuth({ email, roles, accessToken, isVerified });
+
 
   return response;
 };
@@ -58,4 +61,14 @@ export const getTeacherContent = async () => {
 
 export const getAllContent = async (axiosPrivate) => {
   return axiosPrivate.get("/teacher/content/all");
+};
+
+
+export const resendOtp = async (email) => {
+  try {
+    API.post("/user/auth/resend-otp", { email });
+  } catch (error) {
+    console.error("Error resending OTP:", error);
+    throw error;
+  }
 };
