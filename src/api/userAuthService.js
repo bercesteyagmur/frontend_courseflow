@@ -5,6 +5,7 @@ const BASE_URL = appConstants.BASE_URL;
 import { getAccountVerifiedFromToken } from "./Jwt.js";
 import API, { setAccessToken } from "./API.js";
 import { getRolesFromToken } from "./Jwt.js";
+import useRefreshToken from "../hooks/useRefreshToken.js";
 
 export const registerUser = async (
   firstName,
@@ -69,6 +70,17 @@ export const resendOtp = async (email) => {
     API.post("/user/auth/resend-otp", { email });
   } catch (error) {
     console.error("Error resending OTP:", error);
+    throw error;
+  }
+};
+
+
+export const verifyOtp = async (email, otp) => {
+  try {
+    const response = await API.post("/user/auth/verify-otp", { email, otp });
+    return response;
+  } catch (error) {
+    console.error("Error verifying OTP:", error);
     throw error;
   }
 };
