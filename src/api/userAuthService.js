@@ -5,7 +5,7 @@ const BASE_URL = appConstants.BASE_URL;
 import { getAccountVerifiedFromToken } from "./Jwt.js";
 import API, { setAccessToken } from "./API.js";
 import { getRolesFromToken } from "./Jwt.js";
-import useRefreshToken from "../hooks/useRefreshToken.js";
+
 
 export const registerUser = async (
   firstName,
