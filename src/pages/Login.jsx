@@ -25,7 +25,7 @@ export const Login = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await loginUser(email, password, setAuth);
+      const response = await loginUser(email, password, setAuth, persist);
       if (response.status === 200) {
         toast.success("Logged in successfully");
         navigate("/profile");

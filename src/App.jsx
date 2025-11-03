@@ -11,6 +11,8 @@ import { UnAuthorized } from "./components/UnAuthorized";
 import RequiredAuth from "./components/RequiredAuth";
 import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
+import { Otp } from "./components/Otp";
+import { RequireOtpVerification } from "./components/RequireOtpVerification";
 
 function App() {
   return (
@@ -27,12 +29,21 @@ function App() {
 
         {/* Protected Routes */}
         <Route element={<PersistLogin />}>
-          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />}>
+          {/* OTP Verification Route, only for logged in users and not verified */}
+          <Route element={<RequireOtpVerification />}>
+            <Route path="/verify-otp" element={<Otp />} />
+          </Route>
+          <Route
+            element={
+              <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
+            }
+          >
             <Route path="/profile" element={<Profile />} />
           </Route>
 
-          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
-          </Route>
+          <Route
+            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
+          ></Route>
         </Route>
       </Routes>
 
