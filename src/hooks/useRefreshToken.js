@@ -2,27 +2,34 @@ import useAuth from "./useAuth";
 import { axiosPublic } from "../api/API";
 import { getRolesFromToken } from "../api/Jwt";
 
-//this is a custom hook to get a new access token using the refresh token
-//it will call the /refresh-token endpoint and update the auth context with the new access token
-//it will return the new access token
+// Custom hook to get a new access token using the refresh token
 const useRefreshToken = () => {
-
-  // auth  variable will be needed to set the new access token in the auth context.
   const { setAuth } = useAuth();
+
   const refresh = async () => {
-    const response = await axiosPublic.post("/user/auth/refresh-token",null,{ withCredentials: true 
-    });
+    const response = await axiosPublic.post(
+      "/user/auth/refresh-token",
+      null,
+      { withCredentials: true }
+    );
+
+    const newAccessToken = response?.data;
+
     setAuth((prev) => {
       console.log("prev: ", JSON.stringify(prev));
-      console.log("accessToken: ", response.data);
+      console.log("new accessToken: ", newAccessToken);
       return {
         ...prev,
-        roles: getRolesFromToken(response.data),
-        accessToken: response.data,
+        roles: getRolesFromToken(newAccessToken),
+        accessToken: newAccessToken,
       };
     });
-    return response.data.accessToken;
+
+    // IMPORTANT: backend returns the token string directly
+    return newAccessToken;
   };
+
   return refresh;
 };
+
 export default useRefreshToken;

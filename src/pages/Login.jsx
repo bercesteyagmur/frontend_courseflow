@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { loginUser } from "../api/userAuthService.js";
 import { useAuth } from "../hooks/useAuth.js";
+import { getRolesFromToken } from "../api/Jwt";
 
 export const Login = () => {
   const [email, setEmail] = useState("");
@@ -21,28 +22,37 @@ export const Login = () => {
     localStorage.setItem("persist", JSON.stringify(persist));
   }, [persist]);
 
-  const onSubmitHandler = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const response = await loginUser(email, password, setAuth);
-      if (response.status === 200) {
-        toast.success("Logged in successfully");
-        navigate("/profile");
-      } else {
-        toast.error("Invalid credentials");
-      }
-    } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        error?.response?.data ||
-        error.message ||
-        "Login failed";
-      toast.error(message);
-    } finally {
-      setLoading(false);
+const onSubmitHandler = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  try {
+    const res = await loginUser(email, password, setAuth);
+    const roles = getRolesFromToken(res?.data) || [];
+
+    let target = null;
+    if (roles.includes("ROLE_TEACHER")) target = "/dashboard/teacher";
+    else if (roles.includes("ROLE_STUDENT")) target = "/dashboard/student";
+    else if (roles.includes("ROLE_ADMIN")) target = "/"; //TODO: later to add Admin page
+
+    if (res?.status === 200 && target) {
+      toast.success("Logged in successfully");
+      navigate(target, { replace: true });
+    } else if (res?.status === 200 && !target) {
+      toast.error("Invalid role assigned");
+    } else {
+      toast.error("Invalid credentials");
     }
-  };
+  } catch (error) {
+    const message =
+      error?.response?.data?.message ||
+      error?.response?.data ||
+      error.message ||
+      "Login failed";
+    toast.error(message);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="auth-page">

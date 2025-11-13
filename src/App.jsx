@@ -12,11 +12,13 @@ import RequiredAuth from "./components/RequiredAuth";
 import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
 
+import StudentDashboard from "./pages/StudentDashboard.jsx";
+import TeacherDashboard from "./pages/TeacherDashboard.jsx";
+
 function App() {
   return (
     <BrowserRouter>
       <Header />
-      <ToastContainer />
       <ToastContainer />
       <Routes>
         {/* Public Routes */}
@@ -25,26 +27,38 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/unauthorized" element={<UnAuthorized />} />
 
-        {/* Protected Routes */}
+        {/* Protected Routes (require login + correct role) */}
         <Route element={<PersistLogin />}>
-          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />}>
+          {/* Profile visible to both student and teacher */}
+          <Route
+            element={
+              <RequiredAuth allowedRoles={["ROLE_STUDENT", "ROLE_TEACHER"]} />
+            }
+          >
             <Route path="/profile" element={<Profile />} />
           </Route>
 
-          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+          {/* Student-only */}
+          <Route
+            element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}
+          >
+            <Route path="/dashboard/student" element={<StudentDashboard />} />
+          </Route>
+
+          {/* Teacher-only */}
+          <Route
+            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
+          >
+            <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
           </Route>
         </Route>
-      </Routes>
 
+        {/* Catch-all */}
+        <Route path="*" element={<Landing />} />
+      </Routes>
       <Footer />
     </BrowserRouter>
   );
 }
 
 export default App;
-
-/*
-When the application first runs, React always starts from App.jsx.
-To learn more about routing, visit:
-https://www.w3schools.com/react/react_router.asp
-*/
