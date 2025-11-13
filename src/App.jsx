@@ -11,6 +11,8 @@ import { UnAuthorized } from "./components/UnAuthorized";
 import RequiredAuth from "./components/RequiredAuth";
 import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
+import { Otp } from "./components/Otp";
+import { RequireOtpVerification } from "./components/RequireOtpVerification";
 
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import TeacherDashboard from "./pages/TeacherDashboard.jsx";
@@ -27,8 +29,13 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/unauthorized" element={<UnAuthorized />} />
 
-        {/* Protected Routes (require login + correct role) */}
+        {/* Protected area: needs valid token */}
         <Route element={<PersistLogin />}>
+          {/* OTP verification route for logged-in but not-yet-verified users */}
+          <Route element={<RequireOtpVerification />}>
+            <Route path="/verify-otp" element={<Otp />} />
+          </Route>
+
           {/* Profile visible to both student and teacher */}
           <Route
             element={
@@ -38,14 +45,14 @@ function App() {
             <Route path="/profile" element={<Profile />} />
           </Route>
 
-          {/* Student-only */}
+          {/* Student-only dashboard */}
           <Route
             element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}
           >
             <Route path="/dashboard/student" element={<StudentDashboard />} />
           </Route>
 
-          {/* Teacher-only */}
+          {/* Teacher-only dashboard */}
           <Route
             element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
           >
@@ -56,9 +63,16 @@ function App() {
         {/* Catch-all */}
         <Route path="*" element={<Landing />} />
       </Routes>
+
       <Footer />
     </BrowserRouter>
   );
 }
 
 export default App;
+
+/*
+When the application first runs, React always starts from App.jsx.
+To learn more about routing, visit:
+https://www.w3schools.com/react/react_router.asp
+*/

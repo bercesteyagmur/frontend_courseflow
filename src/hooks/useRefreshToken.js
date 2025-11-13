@@ -1,8 +1,11 @@
 import useAuth from "./useAuth";
 import { axiosPublic } from "../api/API";
-import { getRolesFromToken } from "../api/Jwt";
+import {
+  getRolesFromToken,
+  getAccountVerifiedFromToken,
+  getUserEmailFromToken,
+} from "../api/Jwt";
 
-// Custom hook to get a new access token using the refresh token
 const useRefreshToken = () => {
   const { setAuth } = useAuth();
 
@@ -16,16 +19,16 @@ const useRefreshToken = () => {
     const newAccessToken = response?.data;
 
     setAuth((prev) => {
-      console.log("prev: ", JSON.stringify(prev));
-      console.log("new accessToken: ", newAccessToken);
       return {
         ...prev,
         roles: getRolesFromToken(newAccessToken),
+        isVerified: getAccountVerifiedFromToken(newAccessToken),
+        email: getUserEmailFromToken(newAccessToken),
         accessToken: newAccessToken,
       };
     });
 
-    // IMPORTANT: backend returns the token string directly
+    // backend returns the token string directly
     return newAccessToken;
   };
 

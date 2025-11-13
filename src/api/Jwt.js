@@ -15,6 +15,16 @@ export const getRolesFromToken = (token) => {
   return decoded?.roles || [];
 };
 
+export const getAccountVerifiedFromToken = (token) => {
+  const decoded = decodeToken(token);
+  return decoded?.isVerified || false;
+}
+
+export const getUserEmailFromToken = (token) => {
+    const decoded = decodeToken(token);
+    return decoded?.sub || "";
+    }
+
 export const getRefreshTokenFromToken = (token) => {
     const decoded = decodeToken(token);
     return decoded?.refreshtoken || [];
