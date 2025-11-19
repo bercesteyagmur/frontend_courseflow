@@ -1,7 +1,7 @@
-import { createContext, useContext } from "react";
+import { createContext } from "react";
 import { useAchievementChecker } from "../hooks/useAchievementChecker.js";
 
-const AchievementContext = createContext(null);
+export const AchievementContext = createContext(null);
 
 export const AchievementProvider = ({ children }) => {
   const achievementChecker = useAchievementChecker();
@@ -12,10 +12,3 @@ export const AchievementProvider = ({ children }) => {
     </AchievementContext.Provider>
   );
 };
-
-export const useAchievement = () => {
-  const context = useContext(AchievementContext);
-  return context;
-};
-
-
