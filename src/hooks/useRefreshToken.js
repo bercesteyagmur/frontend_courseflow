@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import useAuth from "./useAuth";
 import { axiosPublic } from "../api/API";
 import { getRolesFromToken } from "../api/Jwt";
@@ -11,7 +12,7 @@ const useRefreshToken = () => {
 
   // auth  variable will be needed to set the new access token in the auth context.
   const { setAuth } = useAuth();
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     const response = await axiosPublic.post("/user/auth/refresh-token",null,{ withCredentials: true 
     });
     setAuth((prev) => {
@@ -24,7 +25,7 @@ const useRefreshToken = () => {
       };
     });
     return response.data;
-  };
+  }, [setAuth]);
   return refresh;
 };
 export default useRefreshToken;
