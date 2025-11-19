@@ -13,13 +13,22 @@ import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
 import { Otp } from "./components/Otp";
 import { RequireOtpVerification } from "./components/RequireOtpVerification";
+import { AchievementPopup } from "./components/AchievementPopup";
+import { AchievementProvider } from "./context/AchievementProvider.jsx";
+import { useAchievement } from "./hooks/useAchievement.js";
 
-function App() {
+function AppContent() {
+  const { achievement, showPopup, closePopup } = useAchievement();
+
   return (
     <BrowserRouter>
       <Header />
-      <ToastContainer />
-      <ToastContainer />
+      <ToastContainer position="top-right" />
+      <AchievementPopup
+        achievement={achievement}
+        show={showPopup}
+        onClose={closePopup}
+      />
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Landing />} />
@@ -52,10 +61,12 @@ function App() {
   );
 }
 
-export default App;
+function App() {
+  return (
+    <AchievementProvider>
+      <AppContent />
+    </AchievementProvider>
+  );
+}
 
-/*
-When the application first runs, React always starts from App.jsx.
-To learn more about routing, visit:
-https://www.w3schools.com/react/react_router.asp
-*/
+export default App;

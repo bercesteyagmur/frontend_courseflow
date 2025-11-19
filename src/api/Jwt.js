@@ -29,3 +29,8 @@ export const getRefreshTokenFromToken = (token) => {
     const decoded = decodeToken(token);
     return decoded?.refreshtoken || [];
     };
+
+export const getUserIdFromToken = (token) => {
+    const decoded = decodeToken(token);
+    return decoded?.userId || null;
+};
