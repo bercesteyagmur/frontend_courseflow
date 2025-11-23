@@ -4,35 +4,32 @@ stages:
   - build
   - test
   - security
+  - docker_deploy
 
 variables:
   NODE_VERSION: "18"
 
-# Global cache configuration
 .default_cache: &global_cache
-  key: frontend-$CI_COMMIT_REF_SLUG
+  key:
+    files:
+      - package-lock.json
+    prefix: "v2"
   paths:
     - node_modules/
     - .npm/
   policy: pull-push
 
-# Install dependencies
 install_dependencies:
   stage: install
   image: node:${NODE_VERSION}
   cache:
-    key: frontend-$CI_COMMIT_REF_SLUG
-    paths:
-      - node_modules/
-      - .npm/
-    policy: pull-push
+    <<: *global_cache
   script:
     - npm ci --cache .npm --prefer-offline
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Lint code for style and potential issues
 lint_code:
   stage: lint
   image: node:${NODE_VERSION}
@@ -46,7 +43,6 @@ lint_code:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Build the project
 build_project:
   stage: build
   image: node:${NODE_VERSION}
@@ -64,21 +60,36 @@ build_project:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Run unit tests (placeholder for now)
 unit_tests:
   stage: test
   image: node:${NODE_VERSION}
   cache:
     <<: *global_cache
   script:
-    - npm run test
+    - npx vitest run --coverage --reporter=junit --reporter=verbose
+    - |
+      if (Test-Path "coverage/coverage-summary.json") {
+        $coverageSummary = Get-Content "coverage/coverage-summary.json" | ConvertFrom-Json
+        $lineCoverage = $coverageSummary.total.lines.pct
+        Write-Host "Total coverage: $lineCoverage%"
+      } else {
+        Write-Host "Total coverage: 0% - No coverage files found"
+      }
+  coverage: '/Total coverage:\s*(\d+\.?\d*)%/'
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+    paths:
+      - coverage/
+      - junit.xml
+    expire_in: 1 day
   dependencies:
     - install_dependencies
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Analyze bundle size (simplified version)
 bundle_analysis:
   stage: test
   image: node:${NODE_VERSION}
@@ -86,16 +97,28 @@ bundle_analysis:
     <<: *global_cache
   script:
     - npm run build
-    - echo "Bundle sizes:"
-    - Get-ChildItem dist/assets/*.js, dist/assets/*.css | Format-Table Name, Length -AutoSize
-    - echo "Bundle analysis completed"
+    - |
+      Write-Host "Bundle Analysis:"
+      $jsFiles = Get-ChildItem "dist/assets/*.js" -Recurse -ErrorAction SilentlyContinue
+      $cssFiles = Get-ChildItem "dist/assets/*.css" -Recurse -ErrorAction SilentlyContinue
+
+      $jsTotal = ($jsFiles | Measure-Object -Property Length -Sum).Sum
+      $cssTotal = ($cssFiles | Measure-Object -Property Length -Sum).Sum
+
+      Write-Host "Total JS: $([math]::Round($jsTotal/1KB, 2)) KB"
+      Write-Host "Total CSS: $([math]::Round($cssTotal/1KB, 2)) KB"
+      Write-Host ""
+      Write-Host "Largest files:"
+      Get-ChildItem "dist/assets/*.js", "dist/assets/*.css" -Recurse -ErrorAction SilentlyContinue | 
+        Sort-Object Length -Descending | 
+        Select-Object -First 5 | 
+        Format-Table Name, @{Name="Size (KB)"; Expression={[math]::Round($_.Length/1KB, 2)}} -AutoSize
   dependencies:
     - install_dependencies
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Basic smoke test to ensure build works
 smoke_test:
   stage: test
   image: node:${NODE_VERSION}
@@ -103,30 +126,78 @@ smoke_test:
     <<: *global_cache
   script:
     - npm run build
-    - npx serve -s dist -p 3000 &
-    - sleep 5
-    - curl -f http://localhost:3000 || exit 1
-    - echo "Build is serving correctly"
+    - |
+      $job = Start-Job -ScriptBlock {
+        npx serve -s dist -p 3000
+      }
+      Start-Sleep -Seconds 5
+      try {
+        Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing
+        Write-Host "Build is serving correctly"
+      } catch {
+        Write-Host "Build serving test failed"
+        exit 1
+      } finally {
+        Stop-Job $job
+        Remove-Job $job
+      }
   dependencies:
     - install_dependencies
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Security vulnerability scan
-# NB! Our solution has critical issues, which the security_scan catches, however for now it is allowed to fail
-# Remove said line eventually once said issues are fixed
 security_scan:
   stage: security
   image: node:${NODE_VERSION}
   cache:
     <<: *global_cache
   script:
-    - npm audit --audit-level moderate
-    - npx snyk test --severity-threshold=high || echo "Snyk check completed"
+    - npm audit --audit-level high
+    - Write-Host "Moderate vulnerabilities:"
+    - |
+      try {
+        npm audit --audit-level moderate
+      } catch {
+        Write-Host "Moderate issues found - please fix before merging to main"
+      }
   dependencies:
     - install_dependencies
-  allow_failure: true
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+docker_deploy:
+  stage: docker_deploy
+  script:
+    - docker --version
+    - docker build -t frontend-test-${CI_COMMIT_SHA} .
+    - Write-Host Docker build successful
+
+    - |
+      $containerExists = docker ps -a --filter "name=cf-frontend" --format "{{.Names}}" | Select-String "cf-frontend"
+      if ($containerExists) {
+        Write-Host "Stopping existing container..."
+        docker stop cf-frontend
+        docker rm cf-frontend
+        Write-Host "Container stopped and removed"
+      } else {
+        Write-Host "No existing container found - skipping stop/remove"
+      }
+
+    - docker run -d --name cf-frontend -p 3000:3000 frontend-test-${CI_COMMIT_SHA}
+    - Write-Host "App deployed and running on http://localhost:3000"
+
+    - Start-Sleep -Seconds 15
+    - |
+      try {
+        Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing
+        Write-Host "App is responding successfully"
+      } catch {
+        Write-Host "App did not respond"
+        docker logs cf-frontend
+        exit 1
+      }
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH =~ /^francesco\/.*/
