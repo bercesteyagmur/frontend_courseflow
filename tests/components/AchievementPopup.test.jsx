@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { AchievementPopup } from '../../components/AchievementPopup.jsx'
+import { AchievementPopup } from '../../src/components/AchievementPopup.jsx'
 
 describe('AchievementPopup', () => {
   it('should display achievement name when shown', () => {
