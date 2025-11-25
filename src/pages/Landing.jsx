@@ -1,9 +1,12 @@
 import React, { useRef } from "react";
 import { Link } from "react-router-dom";
 import "./Landing.css";
+import useAuth from "../hooks/useAuth";
 
 function Landing() {
-  
+  const { auth } = useAuth();
+  const isTeacher = auth?.roles?.includes("ROLE_TEACHER");
+
   // SECTION 3: courses - dynamically managable
   let courses = [
     { id: 1, title: "Python for Beginners", lessons: "10 Lessons", author: "Kevin Mitnick",  img: "/img/pyt.png" },
@@ -115,9 +118,22 @@ const scrollRef = useRef(null);
               <div className="card h-100">
                 <div className="card-body d-flex flex-column align-items-center">
                   <img src="/img/green_book.png" alt="book" className="mb-2" />
-                  <h3 className="h5">Course delivery</h3>
-                  <p>Browse and explore courses</p>
-                  <button className="btn btn-outline-primary ">Explore Courses</button>
+                    {isTeacher ? (
+                    <>
+                        <h3 className="h5">Lessons</h3>
+                        <p>Create, edit or delete your lessons</p>
+                    </>
+                    ) : (
+                    <>
+                        <h3 className="h5">Course delivery</h3>
+                        <p>Browse and explore courses</p>
+                    </>
+                    )}
+                  {isTeacher ? (
+                  <Link to="/teacher/lessons/new" className="btn btn-outline-primary">Create courses</Link>
+                  ) : (
+                  <Link to="/courses" className="btn btn-outline-primary">Explore Courses</Link>
+                  )}
                 </div>
               </div>
             </div>

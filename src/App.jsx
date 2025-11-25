@@ -4,6 +4,7 @@ import Signup from "./pages/Signup";
 import Landing from "./pages/Landing";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import CreateLesson from "./pages/CreateLesson.jsx";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -41,9 +42,11 @@ function App() {
             <Route path="/profile" element={<Profile />} />
           </Route>
 
-          <Route
-            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
-          ></Route>
+            <Route
+                element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
+            >
+                <Route path="/teacher/lessons/new" element={<CreateLesson />} />
+            </Route>
         </Route>
       </Routes>
 
