@@ -80,16 +80,19 @@ export default function CreateCourse() {
             const payload = {
                 ownerId,
                 courseName: courseName.trim(),
-                courseDescription: courseDescription.trim(),
-                skills: [{ skillId: selectedSkillId }],
+                courseDescription: courseDescription.trim(),                
+                skills: [{ id: selectedSkillId }],
                 isPublic,
                 mockContent: mockContent.trim(),
             };
 
-            const response = await axiosPrivate.post("/courses/create", payload);
+            const response = await axiosPrivate.post(
+                "/courses/create/course",
+                payload
+            );
 
             console.log("Course created, id:", response.data);
-            navigate("/"); 
+            navigate("/");
         } catch (err) {
             console.error("Failed to create course:", err);
         }
@@ -191,7 +194,7 @@ export default function CreateCourse() {
                         </div>
                     </section>
 
-                    {/* TO DO: isPublic + mockContent */}
+                    {/* Public flag */}
                     <div className="mb-4 form-check">
                         <input
                             type="checkbox"
@@ -208,6 +211,7 @@ export default function CreateCourse() {
                         </label>
                     </div>
 
+                    {/* Mock content */}
                     <div className="mb-4">
                         <label className="form-label create-lesson-label">
                             mock content (optional)
