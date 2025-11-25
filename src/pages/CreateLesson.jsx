@@ -27,7 +27,8 @@ export default function CreateLesson() {
                 const userId = getUserIdFromToken(token);
                 if (!userId) return;
 
-                const res = await axiosPrivate.get("/courses/my-courses");
+                //should be on its own service
+                const res = await axiosPrivate.get("/courses/list");
                 if (Array.isArray(res.data)) {
                     setCourses(res.data);
                 } else {
@@ -77,7 +78,7 @@ export default function CreateLesson() {
                 content: contents,
             };
 
-            const response = await axiosPrivate.post("/lessons", payload);
+            const response = await axiosPrivate.post("courses/create/lesson", payload);
 
             console.log("Lesson created, id:", response.data);
             navigate("/");
