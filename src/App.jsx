@@ -13,9 +13,9 @@ import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
 import { Otp } from "./components/Otp";
 import { RequireOtpVerification } from "./components/RequireOtpVerification";
-import { AchievementPopup } from "./components/AchievementPopup";
-import { AchievementProvider } from "./context/AchievementProvider.jsx";
-import { useAchievement } from "./hooks/useAchievement.js";
+import AchievementPopup from "./components/AchievementPopup";
+import AchievementProvider from "./context/AchievementProvider.jsx";
+import useAchievement from "./hooks/useAchievement.js";
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
