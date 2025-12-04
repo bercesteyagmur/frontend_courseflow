@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import useAuth from "./useAuth";
 import { axiosPublic } from "../api/API";
 import {
@@ -27,11 +28,8 @@ const useRefreshToken = () => {
         accessToken: newAccessToken,
       };
     });
-
-    // backend returns the token string directly
-    return newAccessToken;
+    return response.data;
   };
-
   return refresh;
 };
 

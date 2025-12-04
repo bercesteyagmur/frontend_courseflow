@@ -13,15 +13,27 @@ import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
 import { Otp } from "./components/Otp";
 import { RequireOtpVerification } from "./components/RequireOtpVerification";
+import { AchievementPopup } from "./components/AchievementPopup";
+import { AchievementProvider } from "./context/AchievementProvider.jsx";
+import { useAchievement } from "./hooks/useAchievement.js";
 
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import TeacherDashboard from "./pages/TeacherDashboard.jsx";
 
-function App() {
+function AppContent() {
+  const { achievement, showPopup, closePopup } = useAchievement();
+
   return (
     <BrowserRouter>
       <Header />
-      <ToastContainer />
+      <ToastContainer position="top-right" />
+
+      <AchievementPopup
+        achievement={achievement}
+        show={showPopup}
+        onClose={closePopup}
+      />
+
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Landing />} />
@@ -39,23 +51,19 @@ function App() {
           {/* Profile visible to both student and teacher */}
           <Route
             element={
-              <RequiredAuth allowedRoles={["ROLE_STUDENT", "ROLE_TEACHER"]} />
+              <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
             }
           >
             <Route path="/profile" element={<Profile />} />
           </Route>
 
           {/* Student-only dashboard */}
-          <Route
-            element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}
-          >
+          <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
             <Route path="/dashboard/student" element={<StudentDashboard />} />
           </Route>
 
           {/* Teacher-only dashboard */}
-          <Route
-            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
-          >
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
             <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
           </Route>
         </Route>
@@ -69,10 +77,12 @@ function App() {
   );
 }
 
-export default App;
+function App() {
+  return (
+    <AchievementProvider>
+      <AppContent />
+    </AchievementProvider>
+  );
+}
 
-/*
-When the application first runs, React always starts from App.jsx.
-To learn more about routing, visit:
-https://www.w3schools.com/react/react_router.asp
-*/
+export default App;
