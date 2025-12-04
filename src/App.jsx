@@ -14,6 +14,7 @@ import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
 import { Otp } from "./components/Otp";
 import { RequireOtpVerification } from "./components/RequireOtpVerification";
+import { ReportsManagement } from "./pages/ReportsManagement.jsx";
 
 function App() {
   return (
@@ -42,11 +43,16 @@ function App() {
             <Route path="/profile" element={<Profile />} />
           </Route>
 
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+            <Route path="/teacher/lessons/new" element={<CreateLesson />} />
+          </Route>
+
+          <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
             <Route
-                element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
-            >
-                <Route path="/teacher/lessons/new" element={<CreateLesson />} />
-            </Route>
+              path="/admin/reportdashboard"
+              element={<ReportsManagement />}
+            />
+          </Route>
         </Route>
       </Routes>
 

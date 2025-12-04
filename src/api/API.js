@@ -1,6 +1,7 @@
 import axios from "axios";
 import React from "react";
 import { appConstants } from "../util/constants";
+import auth from "../hooks/useAuth";
 const BASE_URL = appConstants.BASE_URL;
 
 const API =
@@ -24,7 +25,7 @@ export const setAccessToken = (token) => {
   accessToken = token;
 };
 export const getAccessToken = () => {
-  return accessToken;
+  return auth.accessToken;
 };
 
 API.interceptors.request.use((config) => {

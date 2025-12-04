@@ -17,6 +17,7 @@
     "icons": "^1.0.0",
     "json-bigint": "^1.0.0",
     "jwt-decode": "^4.0.0",
+    "lucide-react": "^0.554.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.9.3",
