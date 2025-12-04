@@ -24,10 +24,10 @@ export default defineConfig({
         '**/types.ts'
       ],
       thresholds: {
-        lines: 4,
-        functions: 4,
-        branches: 5,
-        statements: 3
+        lines: 10,
+        functions: 10,
+        branches: 10,
+        statements: 10
       },
       all: true
     },
