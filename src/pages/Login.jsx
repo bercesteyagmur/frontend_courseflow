@@ -27,6 +27,14 @@ export const Login = () => {
     try {
       const response = await loginUser(email, password, setAuth, persist);
       if (response.status === 200) {
+
+        // TEMPORARY ROLE SYSTEM (UNTIL BACKEND SENDS REAL ROLE)
+        setAuth({
+          email,
+          accessToken: "fakeToken", // temporary
+          role: email === "admin@courseflow.com" ? "Admin" : "User",
+        });
+
         toast.success("Logged in successfully");
         navigate("/profile");
       } else {

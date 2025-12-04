@@ -16,6 +16,8 @@ import { RequireOtpVerification } from "./components/RequireOtpVerification";
 import { AchievementPopup } from "./components/AchievementPopup";
 import { AchievementProvider } from "./context/AchievementProvider.jsx";
 import { useAchievement } from "./hooks/useAchievement.js";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
@@ -29,32 +31,40 @@ function AppContent() {
         show={showPopup}
         onClose={closePopup}
       />
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/unauthorized" element={<UnAuthorized />} />
 
-        {/* Protected Routes */}
-        <Route element={<PersistLogin />}>
-          {/* OTP Verification Route, only for logged in users and not verified */}
-          <Route element={<RequireOtpVerification />}>
-            <Route path="/verify-otp" element={<Otp />} />
-          </Route>
-          <Route
-            element={
-              <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
-            }
-          >
-            <Route path="/profile" element={<Profile />} />
+      <div style={{ minHeight: "calc(100vh - 140px)" }}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/unauthorized" element={<UnAuthorized />} />
+
+          {/* Protected Routes */}
+          <Route element={<PersistLogin />}>
+            {/* OTP Verification Route, only for logged in users and not verified */}
+            <Route element={<RequireOtpVerification />}>
+              <Route path="/verify-otp" element={<Otp />} />
+            </Route>
+            <Route
+              element={
+                <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
+              }
+            >
+              <Route path="/profile" element={<Profile />} />
+            </Route>
+
+            <Route
+              element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
+            ></Route>
           </Route>
 
-          <Route
-            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
-          ></Route>
-        </Route>
-      </Routes>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+
+
+        </Routes>
+      </div>
 
       <Footer />
     </BrowserRouter>
