@@ -1,7 +1,10 @@
+// hooks/useAchievement.js
 import { useContext } from "react";
 import { AchievementContext } from "../context/AchievementContext.jsx";
 
-export const useAchievement = () => {
+const useAchievement = () => {
   const context = useContext(AchievementContext);
   return context;
 };
+
+export default useAchievement;

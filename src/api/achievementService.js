@@ -1,6 +1,7 @@
+// api/achievementService.js
 import API from "./API.js";
 
-export const getUserAchievements = async (userId) => {
+const getUserAchievements = async (userId) => {
   try {
     const response = await API.get(`/achievements/user/${userId}`);
     return response.data;
@@ -9,3 +10,5 @@ export const getUserAchievements = async (userId) => {
     throw error;
   }
 };
+
+export default getUserAchievements;
