@@ -26,3 +26,4 @@ dist-ssr
 # Coverage/Testing reports
 coverage/
 junit.xml
+.vs

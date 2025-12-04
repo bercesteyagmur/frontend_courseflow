@@ -4,6 +4,7 @@ import Signup from "./pages/Signup";
 import Landing from "./pages/Landing";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import CreateLesson from "./pages/CreateLesson.jsx";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -18,6 +19,7 @@ import { AchievementProvider } from "./context/AchievementProvider.jsx";
 import { useAchievement } from "./hooks/useAchievement.js";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 
+import { ReportsManagement } from "./pages/ReportsManagement.jsx";
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
@@ -65,6 +67,18 @@ function AppContent() {
 
         </Routes>
       </div>
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+            <Route path="/teacher/lessons/new" element={<CreateLesson />} />
+          </Route>
+
+          <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
+            <Route
+              path="/admin/reportdashboard"
+              element={<ReportsManagement />}
+            />
+          </Route>
+        </Route>
+      </Routes>
 
       <Footer />
     </BrowserRouter>
