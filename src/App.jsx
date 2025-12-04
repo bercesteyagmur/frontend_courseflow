@@ -6,6 +6,9 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CreateLesson from "./pages/CreateLesson.jsx";
 import CreateCourse from "./pages/CreateCourse.jsx";
+import StudentCourses from "./pages/StudentCourses.jsx";
+import CourseDetails from "./pages/CourseDetails.jsx";
+import LessonDetails from "./pages/LessonDetails.jsx";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -41,7 +44,28 @@ function App() {
             }
           >
             <Route path="/profile" element={<Profile />} />
-          </Route>
+                  </Route>
+
+        {/* /Student Routes */}
+        <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
+            {/* ALL courses (Explore) */}
+            <Route
+                path="/student/courses"
+                element={<StudentCourses mode="all" />}
+            />
+
+            {/* My courses */}
+            <Route
+                path="/student/my-courses"
+                element={<StudentCourses mode="enrolled" />}
+            />
+
+            <Route path="/student/courses/:courseId" element={<CourseDetails />} />
+            <Route
+                path="/student/courses/:courseId/lessons/:lessonId"
+                element={<LessonDetails />}
+            />
+        </Route>
 
             <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
                 <Route path="/teacher/lessons/new" element={<CreateLesson />} />
