@@ -124,22 +124,42 @@ smoke_test:
   image: node:${NODE_VERSION}
   cache:
     <<: *global_cache
+  resource_group: cache_access
   script:
     - npm run build
     - |
+      Write-Host "Starting server..."
+      
+      # Start server using PowerShell Job for better cleanup
       $job = Start-Job -ScriptBlock {
+        Set-Location $using:PWD
         npx serve -s dist -p 3000
       }
+      
       Start-Sleep -Seconds 5
+      
+      Write-Host "Testing endpoint..."
       try {
-        Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing
-        Write-Host "Build is serving correctly"
+        $response = Invoke-WebRequest "http://localhost:3000" -UseBasicParsing -TimeoutSec 10
+        Write-Host "Smoke test passed — server reachable! Status: $($response.StatusCode)"
       } catch {
-        Write-Host "Build serving test failed"
+        Write-Host "Could not reach http://localhost:3000"
+        Write-Host "Error: $($_.Exception.Message)"
         exit 1
       } finally {
-        Stop-Job $job
-        Remove-Job $job
+        Write-Host "Stopping server..."
+        try {
+          # Properly stop the PowerShell job
+          Stop-Job $job -ErrorAction SilentlyContinue
+          Remove-Job $job -Force -ErrorAction SilentlyContinue
+          
+          # Kill any remaining serve processes
+          Get-Process | Where-Object { $_.ProcessName -like "*node*" -or $_.Name -like "*serve*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+          
+          Write-Host "Server stopped successfully"
+        } catch {
+          Write-Host "Warning: Could not cleanly stop server, but test completed"
+        }
       }
   dependencies:
     - install_dependencies
