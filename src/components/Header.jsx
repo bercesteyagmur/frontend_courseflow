@@ -57,9 +57,13 @@ export default function Header() {
               <li className="nav-item auth-buttons" style={{ display: 'flex', gap: '2rem' }}>
                 {auth?.accessToken ? (
                   <>
-                    <span className="navbar-text" style={{ fontWeight: 500 }}>
+                    <Link
+                      to="/profile"
+                      className="navbar-text"
+                      style={{ fontWeight: 500, textDecoration: 'none', color: 'inherit' }}
+                    >
                       Hello, {auth?.email}
-                    </span>
+                    </Link>
                     <button
                       className="btn btn-dark"
                       style={{ fontWeight: 500, border: '1px solid #000' }}

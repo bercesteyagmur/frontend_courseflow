@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { loginUser } from "../api/userAuthService.js";
 import { useAuth } from "../hooks/useAuth.js";
+import { getRolesFromToken } from "../api/Jwt";
 
 export const Login = () => {
   const [email, setEmail] = useState("");
@@ -23,10 +24,20 @@ export const Login = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await loginUser(email, password, setAuth, persist);
-      if (response.status === 200) {
+      // pass persist so backend can set cookie lifetime
+      const res = await loginUser(email, password, setAuth, persist);
+      const roles = getRolesFromToken(res?.data) || [];
+
+      let target = null;
+      if (roles.includes("ROLE_TEACHER")) target = "/dashboard/teacher";
+      else if (roles.includes("ROLE_STUDENT")) target = "/dashboard/student";
+      else if (roles.includes("ROLE_ADMIN")) target = "/"; // TODO: add admin page later
+
+      if (res?.status === 200 && target) {
         toast.success("Logged in successfully");
-        navigate("/profile");
+        navigate(target, { replace: true });
+      } else if (res?.status === 200 && !target) {
+        toast.error("Invalid role assigned");
       } else {
         toast.error("Invalid credentials");
       }
@@ -50,7 +61,9 @@ export const Login = () => {
 
           <form onSubmit={onSubmitHandler} noValidate>
             <div className="mb-3">
-              <label htmlFor="email" className="form-label">Email</label>
+              <label htmlFor="email" className="form-label">
+                Email
+              </label>
               <input
                 type="email"
                 id="email"
@@ -63,7 +76,9 @@ export const Login = () => {
             </div>
 
             <div className="mb-3">
-              <label htmlFor="password" className="form-label">Password</label>
+              <label htmlFor="password" className="form-label">
+                Password
+              </label>
               <input
                 type="password"
                 id="password"
@@ -83,7 +98,11 @@ export const Login = () => {
               </div>
             </div>
 
-            <button type="submit" className="btn btn-success w-100" disabled={loading}>
+            <button
+              type="submit"
+              className="btn btn-success w-100"
+              disabled={loading}
+            >
               {loading ? "Signing in..." : "Sign in"}
             </button>
 

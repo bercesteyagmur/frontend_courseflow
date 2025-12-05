@@ -17,6 +17,9 @@ import AchievementPopup from "./components/AchievementPopup";
 import AchievementProvider from "./context/AchievementProvider.jsx";
 import useAchievement from "./hooks/useAchievement.js";
 
+import StudentDashboard from "./pages/StudentDashboard.jsx";
+import TeacherDashboard from "./pages/TeacherDashboard.jsx";
+
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
 
@@ -24,11 +27,13 @@ function AppContent() {
     <BrowserRouter>
       <Header />
       <ToastContainer position="top-right" />
+
       <AchievementPopup
         achievement={achievement}
         show={showPopup}
         onClose={closePopup}
       />
+
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Landing />} />
@@ -36,12 +41,14 @@ function AppContent() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/unauthorized" element={<UnAuthorized />} />
 
-        {/* Protected Routes */}
+        {/* Protected area: needs valid token */}
         <Route element={<PersistLogin />}>
-          {/* OTP Verification Route, only for logged in users and not verified */}
+          {/* OTP verification route for logged-in but not-yet-verified users */}
           <Route element={<RequireOtpVerification />}>
             <Route path="/verify-otp" element={<Otp />} />
           </Route>
+
+          {/* Profile visible to both student and teacher */}
           <Route
             element={
               <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
@@ -50,10 +57,19 @@ function AppContent() {
             <Route path="/profile" element={<Profile />} />
           </Route>
 
-          <Route
-            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
-          ></Route>
+          {/* Student-only dashboard */}
+          <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
+            <Route path="/dashboard/student" element={<StudentDashboard />} />
+          </Route>
+
+          {/* Teacher-only dashboard */}
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+            <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
+          </Route>
         </Route>
+
+        {/* Catch-all */}
+        <Route path="*" element={<Landing />} />
       </Routes>
 
       <Footer />
