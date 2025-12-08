@@ -14,11 +14,10 @@ import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
 import { Otp } from "./components/Otp";
 import { RequireOtpVerification } from "./components/RequireOtpVerification";
-import { AchievementPopup } from "./components/AchievementPopup";
-import { AchievementProvider } from "./context/AchievementProvider.jsx";
-import { useAchievement } from "./hooks/useAchievement.js";
+import AchievementPopup from "./components/AchievementPopup";
+import AchievementProvider from "./context/AchievementProvider.jsx";
+import useAchievement from "./hooks/useAchievement.js";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-
 import { ReportsManagement } from "./pages/ReportsManagement.jsx";
 import { AuthProvider } from "./context/AuthProvider.jsx";
 import StudentDashboard from "./pages/StudentDashboard.jsx";
@@ -58,9 +57,17 @@ function AppContent() {
             <Route path="/profile" element={<Profile />} />
           </Route>
 
-          <Route
-            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
-          ></Route>
+          <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
+            <Route path="/dashboard/student" element={<StudentDashboard />} />
+          </Route>
+
+          <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/reports" element={<ReportsManagement />} />
+          </Route>
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+            <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
+          </Route>
         </Route>
       </Routes>
 
