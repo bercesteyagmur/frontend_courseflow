@@ -124,7 +124,6 @@ smoke_test:
   image: node:${NODE_VERSION}
   cache:
     <<: *global_cache
-  resource_group: cache_access
   script:
     - npm run build
     - |
@@ -189,10 +188,11 @@ security_scan:
 
 docker_deploy:
   stage: docker_deploy
+  when: manual
   script:
     - docker --version
     - docker build -t frontend-test-${CI_COMMIT_SHA} .
-    - Write-Host Docker build successful
+    - Write-Host "Docker build successful"
 
     - |
       $containerExists = docker ps -a --filter "name=cf-frontend" --format "{{.Names}}" | Select-String "cf-frontend"
@@ -209,6 +209,7 @@ docker_deploy:
     - Write-Host "App deployed and running on http://localhost:3000"
 
     - Start-Sleep -Seconds 15
+
     - |
       try {
         Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing
@@ -217,7 +218,14 @@ docker_deploy:
         Write-Host "App did not respond"
         docker logs cf-frontend
         exit 1
+      } finally {
+        Write-Host "Cleaning up..."
+        docker stop cf-frontend 2>$null
+        docker rm cf-frontend 2>$null
+        docker rmi frontend-test-${CI_COMMIT_SHA} 2>$null
+        Write-Host "Container and image removed"
       }
+
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
-    - if: $CI_COMMIT_BRANCH =~ /^francesco\/.*/
+    - if: $CI_COMMIT_BRANCH =~ /^Marko\/.*/
