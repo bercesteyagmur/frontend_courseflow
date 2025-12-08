@@ -20,14 +20,14 @@ export const axiosPublic = axios.create({
   withCredentials: true,
 });
 
-let accessToken = null;
+let ACCESS_TOKEN = null;
 
 export const setAccessToken = (token) => {
-  accessToken = token;
+  ACCESS_TOKEN = token;
 };
 
 export const getAccessToken = () => {
-  return auth.accessToken;
+  return ACCESS_TOKEN;
 };
 
 API.interceptors.request.use((config) => {
