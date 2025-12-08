@@ -43,8 +43,7 @@ function App() {
               <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
             }
           >
-            <Route path="/profile" element={<Profile />} />
-                  </Route>
+                      <Route path="/profile" element={<Profile />} />
 
         {/* /Student Routes */}
         <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
@@ -71,7 +70,8 @@ function App() {
                 <Route path="/teacher/lessons/new" element={<CreateLesson />} />
                 <Route path="/teacher/course/new" element={<CreateCourse />} />
             </Route>
-        </Route>
+                  </Route>
+              </Route>
       </Routes>
 
       <Footer />

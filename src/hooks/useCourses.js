@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import useAxiosPrivate from "./useAxiosPrivate";
 
-const useCourses = (searchTerm) => {
+const useCourses = (searchTerm, mode = "all") => {
     const axiosPrivate = useAxiosPrivate();
 
     const [courses, setCourses] = useState([]);
@@ -17,19 +17,22 @@ const useCourses = (searchTerm) => {
             setError("");
 
             try {
-                const trimmed = (searchTerm || "").trim();
-                const isSearching = trimmed.length > 0;
+                let endpoint;
+                let config = { signal: controller.signal };
+            
+                if (mode === "enrolled") {
+                    endpoint = "/student/courses";
+                } else {
+                    const trimmed = (searchTerm || "").trim();
+                    const isSearching = trimmed.length > 0;
 
-                const endpoint = isSearching
-                    ? "/courses/search"
-                    : "/courses/all";
+                    endpoint = isSearching
+                        ? "/courses/search"
+                        : "/courses/all";
 
-                const config = {
-                    signal: controller.signal,
-                };
-
-                if (isSearching) {
-                    config.params = { q: trimmed };
+                    if (isSearching) {
+                        config.params = { q: trimmed };
+                    }
                 }
 
                 const res = await axiosPrivate.get(endpoint, config);
@@ -62,7 +65,7 @@ const useCourses = (searchTerm) => {
             isMounted = false;
             controller.abort();
         };
-    }, [axiosPrivate, searchTerm]);
+    }, [axiosPrivate, searchTerm, mode]);
 
     return { courses, loading, error };
 };

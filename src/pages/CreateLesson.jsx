@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 
 export default function CreateLesson() {
     const [lessonName, setLessonName] = useState("");
-    const [description, setDescription] = useState("");
+    const [lessonDescription, setDescription] = useState("");
     const [newCourse, setNewCourse] = useState("");
 
     const [courses, setCourses] = useState([]);
@@ -28,7 +28,7 @@ export default function CreateLesson() {
                 if (!userId) return;
 
                 //should be on its own service
-                const res = await axiosPrivate.get("/courses/list");
+                const res = await axiosPrivate.get("/courses/course/list");
                 if (Array.isArray(res.data)) {
                     setCourses(res.data);
                 } else {
@@ -72,10 +72,10 @@ export default function CreateLesson() {
 
         try {
             const payload = {
-                name: lessonName,
-                description,
+                lessonName: lessonName,
+                lessonDescription,
                 courseId: selectedCourseId,
-                content: contents,
+                lessonContent: contents,
             };
 
             const response = await axiosPrivate.post("courses/create/lesson", payload);
@@ -124,7 +124,7 @@ export default function CreateLesson() {
                             type="text"
                             className="form-control create-lesson-input"
                             placeholder="Short description"
-                            value={description}
+                            value={lessonDescription}
                             onChange={(e) => setDescription(e.target.value)}
                         />
                     </div>

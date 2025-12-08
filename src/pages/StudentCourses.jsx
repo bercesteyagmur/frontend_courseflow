@@ -10,7 +10,7 @@ const StudentCourses = ({ mode = "all" }) => {
     const navigate = useNavigate();
 
     const [searchTerm, setSearchTerm] = useState("");
-    const { courses, loading, error } = useCourses(searchTerm);
+    const { courses, loading, error } = useCourses(searchTerm, mode);
 
     const [expandedCourseIds, setExpandedCourseIds] = useState({});
 
@@ -40,9 +40,7 @@ const StudentCourses = ({ mode = "all" }) => {
         return course.enrolledStudents.includes(currentUserId);
     };
 
-    const filteredCourses = isMyCoursesView
-        ? courses.filter((course) => isUserEnrolled(course))
-        : courses;
+    const filteredCourses = courses;
 
     const hasNoCourses = !loading && !error && filteredCourses.length === 0;
 
