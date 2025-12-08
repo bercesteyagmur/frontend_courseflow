@@ -53,25 +53,24 @@ export function ReportsManagement() {
     });
   };
 
-  const fetchReports = async () => {
-    const response = await getAllReports(auth.accessToken);
-   
-    // Transform the data to match frontend expectations
-    const transformedReports = response.data.map((report) => ({
-      ...report,
-      severity: report.severity.toLowerCase(),
-      status: report.status.toLowerCase(),
-      targetType: report.targetType.toLowerCase(),
-      createdAt: formatDate(report.createdAt),
-    }));
-    setReports(transformedReports);
-    setFilteredReports(transformedReports);
-  };
-
-  
   useEffect(() => {
+    const fetchReports = async () => {
+      const response = await getAllReports(auth.accessToken);
+
+      // Transform the data to match frontend expectations
+      const transformedReports = response.data.map((report) => ({
+        ...report,
+        severity: report.severity.toLowerCase(),
+        status: report.status.toLowerCase(),
+        targetType: report.targetType.toLowerCase(),
+        createdAt: formatDate(report.createdAt),
+      }));
+      setReports(transformedReports);
+      setFilteredReports(transformedReports);
+    };
+
     fetchReports();
-  }, []);
+  }, [auth.accessToken]);
 
   const handleStatusChange = (reportId, newStatus) => {
     setReports((prev) =>

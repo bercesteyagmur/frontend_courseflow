@@ -20,6 +20,7 @@ import { useAchievement } from "./hooks/useAchievement.js";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 
 import { ReportsManagement } from "./pages/ReportsManagement.jsx";
+import { AuthProvider } from "./context/AuthProvider.jsx";
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
@@ -50,7 +51,9 @@ function AppContent() {
             </Route>
             <Route
               element={
-                <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
+                <RequiredAuth
+                  allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT", "ROLE_ADMIN"]}
+                />
               }
             >
               <Route path="/profile" element={<Profile />} />
@@ -59,26 +62,18 @@ function AppContent() {
             <Route
               element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
             ></Route>
+
+            <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
+              <Route path="/admin/reports" element={<ReportsManagement />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            </Route>
+            <Route element={<RequiredAuth allowed Roles={["ROLE_TEACHER"]} />}>
+              <Route path="/teacher/lessons/new" element={<CreateLesson />} />
+            </Route>
           </Route>
-
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-
-
         </Routes>
       </div>
-          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
-            <Route path="/teacher/lessons/new" element={<CreateLesson />} />
-          </Route>
-
-          <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
-            <Route
-              path="/admin/reportdashboard"
-              element={<ReportsManagement />}
-            />
-          </Route>
-        </Route>
-      </Routes>
 
       <Footer />
     </BrowserRouter>
@@ -87,9 +82,11 @@ function AppContent() {
 
 function App() {
   return (
-    <AchievementProvider>
-      <AppContent />
-    </AchievementProvider>
+    <AuthProvider>
+      <AchievementProvider>
+        <AppContent />
+      </AchievementProvider>
+    </AuthProvider>
   );
 }
 

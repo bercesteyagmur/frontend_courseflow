@@ -1,12 +1,9 @@
 import { createContext, useState } from "react";
-
 const AuthContext = createContext({});
 
 export const AuthProvider = ({ children }) => {
 
-  // temporary solution for admin role
-  const [auth, setAuth] = useState({ role: "Admin", accessToken: "test" });
-  
+    const [auth, setAuth] = useState({});
   // Safe initialization of persist state from localStorage
   const [persist, setPersist] = useState(() => {
     try {
