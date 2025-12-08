@@ -79,7 +79,7 @@ export const resendOtp = async (email) => {
 
 export const verifyOtp = async (email, otp) => {
   try {
-    const response = await API.post("/user  /auth/verify-otp", { email, otp });
+    const response = await API.post("/user/auth/verify-otp", { email, otp });
     return response;
   } catch (error) {
     console.error("Error verifying OTP:", error);
