@@ -1,7 +1,7 @@
 import axios from "axios";
 import React from "react";
 import { appConstants } from "../util/constants";
-import auth from "../hooks/useAuth";
+
 const BASE_URL = appConstants.BASE_URL;
 
 const API =
