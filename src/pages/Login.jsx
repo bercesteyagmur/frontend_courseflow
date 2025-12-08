@@ -1,20 +1,18 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { loginUser } from "../api/userAuthService.js";
 import { useAuth } from "../hooks/useAuth.js";
-<<<<<<< HEAD
-import { getRolesFromToken } from "../api/Jwt";
-=======
 import { getRolesFromToken } from "../api/Jwt.js";
->>>>>>> yagmur-admin-dashboard
-
+//
 export const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const {auth} = useAuth();
+
 
   const navigate = useNavigate();
   const { setAuth, persist, setPersist } = useAuth();
@@ -29,22 +27,6 @@ export const Login = () => {
     e.preventDefault();
     setLoading(true);
     try {
-<<<<<<< HEAD
-      // pass persist so backend can set cookie lifetime
-      const res = await loginUser(email, password, setAuth, persist);
-      const roles = getRolesFromToken(res?.data) || [];
-
-      let target = null;
-      if (roles.includes("ROLE_TEACHER")) target = "/dashboard/teacher";
-      else if (roles.includes("ROLE_STUDENT")) target = "/dashboard/student";
-      else if (roles.includes("ROLE_ADMIN")) target = "/"; // TODO: add admin page later
-
-      if (res?.status === 200 && target) {
-        toast.success("Logged in successfully");
-        navigate(target, { replace: true });
-      } else if (res?.status === 200 && !target) {
-        toast.error("Invalid role assigned");
-=======
       const response = await loginUser(email, password, setAuth, persist);
       if (response.status === 200) {
 
@@ -60,7 +42,6 @@ export const Login = () => {
         }
       
 
->>>>>>> yagmur-admin-dashboard
       } else {
         toast.error("Invalid credentials");
       }
