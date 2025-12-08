@@ -75,7 +75,7 @@ export default function CreateLesson() {
                 lessonName: lessonName,
                 lessonDescription,
                 courseId: selectedCourseId,
-                lessonContent: contents,
+                lessonContent: JSON.stringify(contents),
             };
 
             const response = await axiosPrivate.post("courses/create/lesson", payload);
