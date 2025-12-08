@@ -23,14 +23,17 @@ export const getAccountVerifiedFromToken = (token) => {
 export const getUserEmailFromToken = (token) => {
     const decoded = decodeToken(token);
     return decoded?.sub || "";
-    }
+}
+
+export const getUserIdFromToken = (token) => {
+    const decoded = decodeToken(token);
+    // backend puts userId into JWT claims: claims.put("userId", user.getId());
+    return decoded?.userId ?? null;
+};
 
 export const getRefreshTokenFromToken = (token) => {
     const decoded = decodeToken(token);
     return decoded?.refreshtoken || [];
     };
 
-export const getUserIdFromToken = (token) => {
-    const decoded = decodeToken(token);
-    return decoded?.userId || null;
-};
+ 

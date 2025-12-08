@@ -3,8 +3,9 @@ import { appConstants } from "../util/constants";
 const BASE_URL = appConstants.BASE_URL;
 
 import { getAccountVerifiedFromToken } from "./Jwt.js";
-import API, { setAccessToken } from "./API.js";
+import API, { axiosPublic, setAccessToken } from "./API.js";
 import { getRolesFromToken } from "./Jwt.js";
+
 
 
 export const registerUser = async (
@@ -29,7 +30,7 @@ export const registerUser = async (
 };
 
 export const loginUser = async (email, password, setAuth, persist = false) => {
-  const response = await API.post(
+  const response = await axiosPublic.post(
     "/user/auth/login",
     { email, password, persist },
     { responseType: "text" }
@@ -75,9 +76,10 @@ export const resendOtp = async (email) => {
 };
 
 
+
 export const verifyOtp = async (email, otp) => {
   try {
-    const response = await API.post("/user/auth/verify-otp", { email, otp });
+    const response = await API.post("/user  /auth/verify-otp", { email, otp });
     return response;
   } catch (error) {
     console.error("Error verifying OTP:", error);

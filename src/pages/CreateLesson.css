@@ -1,0 +1,172 @@
+.create-lesson-page {
+    background-color: #f5f5f7;
+    min-height: calc(100vh - 120px); /* header + footer space */
+}
+
+.create-lesson-container {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 4rem;
+    background: #f5f5f7;
+}
+
+.course-item.selected {
+    background-color: #f3e8ff; /* light purple highlight */
+    border: 2px solid #6c2bd9;
+    border-radius: 8px;
+}
+
+.create-lesson-title {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+}
+
+.create-lesson-label {
+    font-size: 0.9rem;
+    text-transform: lowercase;
+    letter-spacing: 0.03em;
+    color: #444;
+}
+
+.create-lesson-input {
+    border-radius: 999px;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid #ddd;
+}
+
+/* Courses section */
+.course-list-card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid #e0e0e0;
+}
+
+.course-item + .course-item {
+    margin-top: 0.35rem;
+}
+
+.btn-purple {
+    background-color: #6f3cc4;
+    color: #fff;
+    border-radius: 999px;
+    padding-inline: 1.75rem;
+    font-weight: 500;
+    border: none;
+}
+
+    .btn-purple:hover {
+        background-color: #5c30a5;
+        color: #fff;
+    }
+
+/* Lesson preview */
+.lesson-preview-box {
+    background: #e9e9ee;
+    border-radius: 6px;
+    padding: 1.5rem;
+    color: #333;
+}
+
+/* Content section */
+.content-type-card {
+    background: #e6e3f5;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+}
+
+.content-type-title {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    text-decoration: underline;
+}
+
+.content-type-btn {
+    background: transparent;
+    border: none;
+    display: block;
+    padding: 0.25rem 0;
+    font-size: 0.95rem;
+    text-align: left;
+    width: 100%;
+}
+
+    .content-type-btn.active {
+        font-weight: 700;
+        color: #4b0a65;
+    }
+
+.content-input-card {
+    background: #f0f0f5;
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+
+.content-type-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid #d0cbea;
+    color: #4b0a65;
+}
+
+.content-textarea {
+    border-radius: 6px;
+    border: 1px solid #d3d3dc;
+    resize: vertical;
+}
+
+/* Added content list */
+.added-content-list {
+    margin-top: 1.5rem;
+    border-top: 1px solid #d3d3dc;
+    padding-top: 1rem;
+}
+
+.added-content-item {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e0e0e0;
+    margin-bottom: 0.6rem;
+}
+
+.added-content-header {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-bottom: 0.25rem;
+}
+
+.added-content-index {
+    font-weight: 600;
+}
+
+.added-content-type {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6f3cc4;
+}
+
+.added-content-body {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* Create lesson button */
+.btn-create-lesson {
+    background-color: #ff3b30;
+    color: #fff;
+    border-radius: 999px;
+    padding: 0.75rem 3rem;
+    border: none;
+    font-weight: 600;
+}
+
+    .btn-create-lesson:hover {
+        background-color: #e33229;
+        color: #fff;
+    }

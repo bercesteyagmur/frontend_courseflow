@@ -4,6 +4,7 @@ import Signup from "./pages/Signup";
 import Landing from "./pages/Landing";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import CreateLesson from "./pages/CreateLesson.jsx";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -13,10 +14,13 @@ import { Profile } from "./components/Profile";
 import PersistLogin from "./components/PersistLogin";
 import { Otp } from "./components/Otp";
 import { RequireOtpVerification } from "./components/RequireOtpVerification";
-import AchievementPopup from "./components/AchievementPopup";
-import AchievementProvider from "./context/AchievementProvider.jsx";
-import useAchievement from "./hooks/useAchievement.js";
+import { AchievementPopup } from "./components/AchievementPopup";
+import { AchievementProvider } from "./context/AchievementProvider.jsx";
+import { useAchievement } from "./hooks/useAchievement.js";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
+import { ReportsManagement } from "./pages/ReportsManagement.jsx";
+import { AuthProvider } from "./context/AuthProvider.jsx";
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import TeacherDashboard from "./pages/TeacherDashboard.jsx";
 
@@ -33,7 +37,6 @@ function AppContent() {
         show={showPopup}
         onClose={closePopup}
       />
-
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Landing />} />
@@ -41,14 +44,12 @@ function AppContent() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/unauthorized" element={<UnAuthorized />} />
 
-        {/* Protected area: needs valid token */}
+        {/* Protected Routes */}
         <Route element={<PersistLogin />}>
-          {/* OTP verification route for logged-in but not-yet-verified users */}
+          {/* OTP Verification Route, only for logged in users and not verified */}
           <Route element={<RequireOtpVerification />}>
             <Route path="/verify-otp" element={<Otp />} />
           </Route>
-
-          {/* Profile visible to both student and teacher */}
           <Route
             element={
               <RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />
@@ -57,19 +58,10 @@ function AppContent() {
             <Route path="/profile" element={<Profile />} />
           </Route>
 
-          {/* Student-only dashboard */}
-          <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
-            <Route path="/dashboard/student" element={<StudentDashboard />} />
-          </Route>
-
-          {/* Teacher-only dashboard */}
-          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
-            <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
-          </Route>
+          <Route
+            element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}
+          ></Route>
         </Route>
-
-        {/* Catch-all */}
-        <Route path="*" element={<Landing />} />
       </Routes>
 
       <Footer />
@@ -79,9 +71,11 @@ function AppContent() {
 
 function App() {
   return (
-    <AchievementProvider>
-      <AppContent />
-    </AchievementProvider>
+    <AuthProvider>
+      <AchievementProvider>
+        <AppContent />
+      </AchievementProvider>
+    </AuthProvider>
   );
 }
 

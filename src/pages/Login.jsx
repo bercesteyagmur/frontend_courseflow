@@ -4,12 +4,17 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { loginUser } from "../api/userAuthService.js";
 import { useAuth } from "../hooks/useAuth.js";
+<<<<<<< HEAD
 import { getRolesFromToken } from "../api/Jwt";
+=======
+import { getRolesFromToken } from "../api/Jwt.js";
+>>>>>>> yagmur-admin-dashboard
 
 export const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const {auth} = useAuth();
 
   const navigate = useNavigate();
   const { setAuth, persist, setPersist } = useAuth();
@@ -24,6 +29,7 @@ export const Login = () => {
     e.preventDefault();
     setLoading(true);
     try {
+<<<<<<< HEAD
       // pass persist so backend can set cookie lifetime
       const res = await loginUser(email, password, setAuth, persist);
       const roles = getRolesFromToken(res?.data) || [];
@@ -38,6 +44,23 @@ export const Login = () => {
         navigate(target, { replace: true });
       } else if (res?.status === 200 && !target) {
         toast.error("Invalid role assigned");
+=======
+      const response = await loginUser(email, password, setAuth, persist);
+      if (response.status === 200) {
+
+
+         
+        toast.success("Logged in successfully");
+        const roles = getRolesFromToken(response.data);
+        if(roles.includes("ROLE_ADMIN")){
+          navigate("/admin/dashboard")
+        }
+        else{
+              navigate("/profile")
+        }
+      
+
+>>>>>>> yagmur-admin-dashboard
       } else {
         toast.error("Invalid credentials");
       }
