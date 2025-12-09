@@ -191,21 +191,15 @@ docker_deploy:
   when: manual
   script:
     - docker --version
+
+  # Generate timestamp
+    - $timestamp = Get-Date -Format "yyyyMMddHHmm"
+    - $CONTAINER_NAME="cf-frontend-$timestamp"
+
     - docker build -t frontend-test-${CI_COMMIT_SHA} .
     - Write-Host "Docker build successful"
-
-    - |
-      $containerExists = docker ps -a --filter "name=cf-frontend" --format "{{.Names}}" | Select-String "cf-frontend"
-      if ($containerExists) {
-        Write-Host "Stopping existing container..."
-        docker stop cf-frontend
-        Write-Host "Container stopped (not removed)"
-      } else {
-        Write-Host "No existing container found - skipping stop"
-      }
-
-    - docker run -d --name cf-frontend -p 3000:3000 frontend-test-${CI_COMMIT_SHA}
-    - Write-Host "App deployed and running on http://localhost:3000"
+    # Run container with timestamp-based name (NO conflicts anymore)
+    - docker run -d --name $CONTAINER_NAME -p 3000:3000 frontend-test-${CI_COMMIT_SHA}
 
     - Start-Sleep -Seconds 15
 
@@ -215,12 +209,12 @@ docker_deploy:
         Write-Host "App is responding successfully"
       } catch {
         Write-Host "App did not respond"
-        docker logs cf-frontend
+        docker logs $CONTAINER_NAME
         exit 1
       } finally {
-        Write-Host "Cleaning up (only stopping container)..."
-        docker stop cf-frontend 2>$null
-        Write-Host "Container stopped, but NOT removed and image kept"
+        Write-Host "Stopping container..."
+        docker stop $CONTAINER_NAME 2>$null
+        Write-Host "Container stopped (but not removed)"
       }
 
   rules:
