@@ -199,10 +199,9 @@ docker_deploy:
       if ($containerExists) {
         Write-Host "Stopping existing container..."
         docker stop cf-frontend
-        docker rm cf-frontend
-        Write-Host "Container stopped and removed"
+        Write-Host "Container stopped (not removed)"
       } else {
-        Write-Host "No existing container found - skipping stop/remove"
+        Write-Host "No existing container found - skipping stop"
       }
 
     - docker run -d --name cf-frontend -p 3000:3000 frontend-test-${CI_COMMIT_SHA}
@@ -219,13 +218,12 @@ docker_deploy:
         docker logs cf-frontend
         exit 1
       } finally {
-        Write-Host "Cleaning up..."
+        Write-Host "Cleaning up (only stopping container)..."
         docker stop cf-frontend 2>$null
-        docker rm cf-frontend 2>$null
-        docker rmi frontend-test-${CI_COMMIT_SHA} 2>$null
-        Write-Host "Container and image removed"
+        Write-Host "Container stopped, but NOT removed and image kept"
       }
 
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH =~ /^francesco\/.*/
     - if: $CI_COMMIT_BRANCH =~ /^Marko\/.*/
