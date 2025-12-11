@@ -17,7 +17,7 @@ const getErrorMessage = (error) => {
       if (parsed?.message) {
         return parsed.message;
       }
-    } catch (e) {
+    } catch {
       return error.response.data;
     }
   }
