@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import useRefreshToken from "../hooks/useRefreshToken.js";
 import useAuth from "../hooks/useAuth";
 
@@ -8,9 +8,16 @@ const PersistLogin = () => {
     const [isLoading, setIsLoading] = useState(true);
     const refresh = useRefreshToken();
     const { auth } = useAuth();
-    
+    const hasChecked = useRef(false);
+
 
     useEffect(() => {
+        // Only run once on mount to restore session
+        if (hasChecked.current) {
+            return;
+        }
+        hasChecked.current = true;
+
         const verifyRefreshToken = async () => {
             try {
                 await refresh();
@@ -22,12 +29,16 @@ const PersistLogin = () => {
                 setIsLoading(false);
             }
         }
-        
+
         // Always try to refresh if no access token
         // If refresh token exists (in cookie), user stays logged in
         // If no refresh token, will fail and user must login
-        !auth?.accessToken ? verifyRefreshToken() : setIsLoading(false);
-    }, [])
+        if (!auth?.accessToken) {
+            verifyRefreshToken();
+        } else {
+            setIsLoading(false);
+        }
+    }, [auth?.accessToken, refresh])
 
 
     useEffect(() => {

@@ -1,10 +1,9 @@
 import { createContext, useState } from "react";
-
 const AuthContext = createContext({});
 
 export const AuthProvider = ({ children }) => {
-  const [auth, setAuth] = useState({});
-  
+
+    const [auth, setAuth] = useState({});
   // Safe initialization of persist state from localStorage
   const [persist, setPersist] = useState(() => {
     try {

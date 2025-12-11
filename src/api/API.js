@@ -1,6 +1,7 @@
 import axios from "axios";
 import React from "react";
 import { appConstants } from "../util/constants";
+
 const BASE_URL = appConstants.BASE_URL;
 
 const API =
@@ -19,16 +20,19 @@ export const axiosPublic = axios.create({
   withCredentials: true,
 });
 
-let accessToken = null;
+let ACCESS_TOKEN = null;
+
 export const setAccessToken = (token) => {
-  accessToken = token;
+  ACCESS_TOKEN = token;
 };
+
 export const getAccessToken = () => {
-  return accessToken;
+  return ACCESS_TOKEN;
 };
 
 API.interceptors.request.use((config) => {
   const token = getAccessToken();
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

@@ -55,11 +55,36 @@ export default function Header() {
           <div className="collapse navbar-collapse" id="navbarSupportedContent">
             <ul className="navbar-nav ms-auto mb-2 mb-lg-0 nav-links">
               <li className="nav-item auth-buttons" style={{ display: 'flex', gap: '2rem' }}>
+
+                {/* USER NAVBAR - ADMIN can see*/}
+                {auth?.accessToken && auth?.role == "Admin" && (
+                  <div className="d-flex align-items-center" style={{ gap: '1.5rem' }}>
+                    <NavLink to="/admin/dashboard" className="nav-link">Dashboard</NavLink>
+                    <NavLink to="/admin/users" className="nav-link">Manage Users</NavLink>
+                    <NavLink to="/admin/courses" className="nav-link">Manage Courses</NavLink>
+                  </div>
+                )}
+
+                {/* USER NAVBAR - ADMIN cant see*/}
+                {auth?.role != "Admin" && auth?.accessToken && (
+                  <div className="d-flex align-items-center" style={{ gap: '1.5rem' }}>
+                    <NavLink to="/courses" className="nav-link">Courses</NavLink>
+                    <NavLink to="/achievements" className="nav-link">Achievements</NavLink>
+                    <NavLink to="/profile" className="nav-link">Profile</NavLink>
+                  </div>
+                )}
+
+
+                {/* COMMON -> logout + greeting */}
                 {auth?.accessToken ? (
                   <>
-                    <span className="navbar-text" style={{ fontWeight: 500 }}>
+                    <Link
+                      to="/profile"
+                      className="navbar-text"
+                      style={{ fontWeight: 500, textDecoration: 'none', color: 'inherit' }}
+                    >
                       Hello, {auth?.email}
-                    </span>
+                    </Link>
                     <button
                       className="btn btn-dark"
                       style={{ fontWeight: 500, border: '1px solid #000' }}
