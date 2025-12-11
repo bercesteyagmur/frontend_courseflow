@@ -81,7 +81,7 @@ export default function CreateCourse() {
                 ownerId,
                 courseName: courseName.trim(),
                 courseDescription: courseDescription.trim(),                
-                skills: [{ id: selectedSkillId }],
+                skills: [{ skillId: selectedSkillId }],
                 isPublic,
                 mockContent: mockContent.trim(),
             };
