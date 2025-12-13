@@ -124,7 +124,6 @@ smoke_test:
   image: node:${NODE_VERSION}
   cache:
     <<: *global_cache
-  resource_group: cache_access
   script:
     - npm run build
     - |
@@ -189,35 +188,36 @@ security_scan:
 
 docker_deploy:
   stage: docker_deploy
+  when: manual
   script:
     - docker --version
+
+  # Generate timestamp
+    - $timestamp = Get-Date -Format "yyyyMMddHHmm"
+    - $CONTAINER_NAME="cf-frontend-$timestamp"
+
     - docker build -t frontend-test-${CI_COMMIT_SHA} .
-    - Write-Host Docker build successful
-
-    - |
-      $containerExists = docker ps -a --filter "name=cf-frontend" --format "{{.Names}}" | Select-String "cf-frontend"
-      if ($containerExists) {
-        Write-Host "Stopping existing container..."
-        docker stop cf-frontend
-        docker rm cf-frontend
-        Write-Host "Container stopped and removed"
-      } else {
-        Write-Host "No existing container found - skipping stop/remove"
-      }
-
-    - docker run -d --name cf-frontend -p 3000:3000 frontend-test-${CI_COMMIT_SHA}
-    - Write-Host "App deployed and running on http://localhost:3000"
+    - Write-Host "Docker build successful"
+    # Run container with timestamp-based name (NO conflicts anymore)
+    - docker run -d --name $CONTAINER_NAME -p 3000:3000 frontend-test-${CI_COMMIT_SHA}
 
     - Start-Sleep -Seconds 15
+
     - |
       try {
         Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing
         Write-Host "App is responding successfully"
       } catch {
         Write-Host "App did not respond"
-        docker logs cf-frontend
+        docker logs $CONTAINER_NAME
         exit 1
+      } finally {
+        Write-Host "Stopping container..."
+        docker stop $CONTAINER_NAME 2>$null
+        Write-Host "Container stopped (but not removed)"
       }
+
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_BRANCH =~ /^francesco\/.*/
+    - if: $CI_COMMIT_BRANCH =~ /^Marko\/.*/

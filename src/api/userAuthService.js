@@ -7,6 +7,27 @@ import API, { axiosPublic, setAccessToken } from "./API.js";
 import { getRolesFromToken } from "./Jwt.js";
 
 
+const getErrorMessage = (error) => {
+  if (error?.response?.data?.message) {
+    return error.response.data.message;
+  }
+  if (typeof error?.response?.data === "string") {
+    try {
+      const parsed = JSON.parse(error.response.data);
+      if (parsed?.message) {
+        return parsed.message;
+      }
+    } catch {
+      return error.response.data;
+    }
+  }
+  if (error?.message) {
+    return error.message;
+  }
+  return "An unexpected error occurred. Please try again later.";
+};
+
+
 
 export const registerUser = async (
   firstName,
@@ -25,7 +46,7 @@ export const registerUser = async (
     return response;
   } catch (error) {
     console.error("Error registering user:", error);
-    throw error;
+    throw new Error(getErrorMessage(error));
   }
 };
 
@@ -68,10 +89,10 @@ export const getAllContent = async (axiosPrivate) => {
 
 export const resendOtp = async (email) => {
   try {
-    API.post("/user/auth/resend-otp", { email });
+    return await API.post("/user/auth/resend-otp", { email });
   } catch (error) {
     console.error("Error resending OTP:", error);
-    throw error;
+    throw new Error(getErrorMessage(error));
   }
 };
 
@@ -83,6 +104,6 @@ export const verifyOtp = async (email, otp) => {
     return response;
   } catch (error) {
     console.error("Error verifying OTP:", error);
-    throw error;
+    throw new Error(getErrorMessage(error));
   }
 };
