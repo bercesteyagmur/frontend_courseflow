@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 // Mock auth hook
 vi.mock("../../src/hooks/useAuth", () => ({
@@ -38,7 +39,11 @@ describe("TeacherDashboard", () => {
       () => new Promise(() => {}) // never resolves
     );
 
-    render(<TeacherDashboard />);
+      render(
+          <MemoryRouter>
+              <TeacherDashboard />
+          </MemoryRouter>
+      );
 
     expect(
       screen.getByText(/Loading your dashboard/i)
@@ -48,7 +53,11 @@ describe("TeacherDashboard", () => {
   it("renders welcome message and basic stats when data loads", async () => {
     getTeacherDashboardData.mockResolvedValueOnce(sampleTeacherData);
 
-    render(<TeacherDashboard />);
+      render(
+          <MemoryRouter>
+              <TeacherDashboard />
+          </MemoryRouter>
+      );
 
     expect(
       await screen.findByText(/Welcome Bob/)
@@ -71,7 +80,11 @@ describe("TeacherDashboard", () => {
     // reject with no message to use fallback text
     getTeacherDashboardData.mockRejectedValueOnce({});
 
-    render(<TeacherDashboard />);
+      render(
+          <MemoryRouter>
+              <TeacherDashboard />
+          </MemoryRouter>
+      );
 
     expect(
         await screen.findByText(/Failed to load teacher dashboard/i)
