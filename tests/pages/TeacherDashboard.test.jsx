@@ -70,9 +70,13 @@ describe("TeacherDashboard", () => {
       screen.getByText(/Estimated lessons/i)
     ).toBeInTheDocument();
 
-    // button should be there
+    // buttons should be there
     expect(
-      screen.getByRole("button", { name: /Create new course/i })
+        screen.getByRole("button", { name: /Create course/i })
+    ).toBeInTheDocument();
+
+    expect(
+        screen.getByRole("button", { name: /Create lesson/i })
     ).toBeInTheDocument();
   });
 
