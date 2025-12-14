@@ -129,9 +129,8 @@ smoke_test:
     - |
       Write-Host "Starting Vite preview server..."
 
-      $proc = Start-Process -FilePath "npx" 
-        -ArgumentList "vite preview --port 4173 --strictPort" 
-        -NoNewWindow -PassThru
+      $proc = Start-Process -FilePath "npx" -ArgumentList "vite preview --port 4173 --strictPort" -NoNewWindow -PassThru
+
 
       Start-Sleep -Seconds 6
 
