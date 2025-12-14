@@ -127,10 +127,12 @@ smoke_test:
   script:
     - npm run build
     - |
+      Write-Host "PWD: $(Get-Location)"
+      Write-Host "Node: $(node -v)"
+      Write-Host "NPM:  $(npm -v)"
+
       Write-Host "Starting Vite preview server..."
-
-      $proc = Start-Process -FilePath "npx" -ArgumentList "vite preview --port 4173 --strictPort" -NoNewWindow -PassThru
-
+      $proc = Start-Process -FilePath "cmd.exe" -ArgumentList '/c npx vite preview --port 4173 --strictPort' -NoNewWindow -PassThru
 
       Start-Sleep -Seconds 6
 
@@ -139,15 +141,14 @@ smoke_test:
         $response = Invoke-WebRequest "http://localhost:4173/" -UseBasicParsing -TimeoutSec 10
         Write-Host "Smoke test passed — server reachable! Status: $($response.StatusCode)"
       } catch {
-        Write-Error "Smoke test failed"
-        Stop-Process -Id $proc.Id -Force
+        Write-Error "Smoke test failed: $($_.Exception.Message)"
+        try { Stop-Process -Id $proc.Id -Force } catch {}
         exit 1
-      }  
-      
-      Write-Host "Stopping server..."
-      Stop-Process -Id $proc.Id -Force
-      exit 0
+      }
 
+      Write-Host "Stopping server..."
+      try { Stop-Process -Id $proc.Id -Force } catch {}
+      exit 0
   dependencies:
     - install_dependencies
   rules:
