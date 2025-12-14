@@ -142,12 +142,13 @@ smoke_test:
         Write-Host "Smoke test passed — server reachable! Status: $($response.StatusCode)"
       } catch {
         Write-Error "Smoke test failed: $($_.Exception.Message)"
-        try { Stop-Process -Id $proc.Id -Force } catch {}
+        taskkill /PID $proc.Id /T /F | Out-Null
         exit 1
       }
 
       Write-Host "Stopping server..."
-      try { Stop-Process -Id $proc.Id -Force } catch {}
+      taskkill /PID $proc.Id /T /F | Out-Null
+      Write-Host "Server stopped"
       exit 0
   dependencies:
     - install_dependencies
