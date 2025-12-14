@@ -1,8 +1,38 @@
-import { useState } from "react";
+import { useState, useEffect  } from "react";
 import MiniChart from "./MiniChart";
+import { getUserStats, getCourseStats } from "../../api/adminStatsApi";
 
-export default function AdminCards({ title, value, preview, chartData }) {
+export default function AdminCards({ title, type, preview }) {
   const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("-");
+  const [chartData, setChartData] = useState([]);
+
+  useEffect(function () {
+    async function loadStats() {
+      let data = [];
+
+      if (type == "users") {
+        data = await getUserStats();
+      }
+
+      if (type == "courses") {
+        data = await getCourseStats();
+      }
+
+      setChartData(data);
+
+ 
+      let total = 0;
+      for (let i = 0; i < data.length; i++) {
+        total += data[i].value;
+      }
+      setValue(total);
+    }
+
+    if (type) {
+      loadStats();
+    }
+  }, [type]);
 
   return (
     <div className="col-md-4 mb-3">

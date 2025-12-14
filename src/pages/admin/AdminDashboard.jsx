@@ -11,13 +11,7 @@ export default function AdminDashboard() {
   { text: "Feedback #42 marked as reviewed", time: "30 min ago", type: "feedback" },
 ];
 
-  const userChart = [
-    { value: 100 }, { value: 110 }, { value: 120 }, { value: 142 }
-  ];
-
-  const courseChart = [
-    { value: 30 }, { value: 31 }, { value: 35 }, { value: 38 }
-  ];
+ 
 
   const activeChart = [
     { value: 40 }, { value: 50 }, { value: 55 }, { value: 61 }
@@ -26,11 +20,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="container-fluid mt-4">
-
-      {/* Page title */}
-      <h1 className="mb-4" style={{ fontWeight: 600, color: "#4b0a65" }}>
-        Admin Dashboard
-      </h1>
 
       <div className="row">
 
@@ -52,16 +41,16 @@ export default function AdminDashboard() {
 
                 <AdminCards
                   title="Total Users"
-                  value={142}
-                  preview={<p>Last new user: Sarah W.</p>}
-                  chartData={userChart}
+                  type="users"
+                  preview={<p>Total registered users (last 7 days)</p>}
+                  
                 />
 
                 <AdminCards
                   title="Total Courses"
-                  value={38}
-                  preview={<p>Newest course: Python Basics</p>}
-                  chartData={courseChart}
+                  type="courses"
+                  preview={<p>Courses created in last 7 days</p>}
+                  
                 />
 
                 <AdminCards
