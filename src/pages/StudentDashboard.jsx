@@ -6,11 +6,13 @@ import ProgressBar from "../components/dashboard/ProgressBar";
 import LessonCard from "../components/dashboard/LessonCard";
 import AchievementBadge from "../components/dashboard/AchievementBadge";
 import LeaderboardMini from "../components/dashboard/LeaderboardMini";
+import { useNavigate } from "react-router-dom";
 
 export default function StudentDashboard() {
   const { auth } = useAuth();
   const [data, setData] = useState(null);
   const [state, setState] = useState({ loading: true, error: null });
+  const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
@@ -63,9 +65,34 @@ export default function StudentDashboard() {
 
   return (
     <main className="container">
-      <div style={{ display: "flex", alignItems: "baseline", gap: "0.75rem" }}>
-        <h1 style={{ margin: 0 }}>Welcome {data.user.firstName}</h1>
-      </div>
+          <div
+              style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                  gap: "0.75rem",
+              }}
+          >
+              <h1 style={{ margin: 0 }}>Welcome {data.user.firstName}</h1>
+
+              <div className="d-flex gap-2">
+                  <button
+                      type="button"
+                      className="btn btn-outline-primary"
+                      onClick={() => navigate("/student/my-courses")}
+                  >
+                      My courses
+                  </button>
+
+                  <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => navigate("/student/courses")}
+                  >
+                      Explore courses
+                  </button>
+              </div>
+          </div>
 
       <div className="grid grid-4" style={{ marginTop: "1rem" }}>
         <StatCard value={data.stats.lessonsCompleted} label="Lessons completed" />

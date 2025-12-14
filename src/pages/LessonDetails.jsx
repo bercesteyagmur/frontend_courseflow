@@ -11,20 +11,31 @@ const LessonDetails = () => {
         <main className="py-4">
             <div className="container">
                 <div className="mb-3 d-flex flex-wrap gap-3">
-                    <button
-                        type="button"
-                        className="btn btn-link p-0"
-                        onClick={() => navigate(`/student/courses/${courseId}`)}
-                    >
-                        ← Back to course
-                    </button>
-                    <button
-                        type="button"
-                        className="btn btn-link p-0"
-                        onClick={() => navigate("/student/courses")}
-                    >
-                        Back to all courses
-                    </button>
+                    <div className="mb-3 d-flex flex-wrap gap-3">
+                        <button
+                            type="button"
+                            className="btn btn-link p-0"
+                            onClick={() => navigate("/dashboard/student")}
+                        >
+                            ← Back to dashboard
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-link p-0"
+                            onClick={() => navigate(`/student/courses/${courseId}`)}
+                        >
+                            Back to course
+                        </button>
+
+                        <button
+                            type="button"
+                            className="btn btn-link p-0"
+                            onClick={() => navigate("/student/courses")}
+                        >
+                            Back to all courses
+                        </button>
+                    </div>
                 </div>
 
                 {loading && (

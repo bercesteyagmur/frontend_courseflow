@@ -57,26 +57,12 @@ function AppContent() {
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/unauthorized" element={<UnAuthorized />} />
 
-<<<<<<< HEAD
                 {/* Protected Routes */}
                 <Route element={<PersistLogin />}>
                     {/* OTP Verification */}
                     <Route element={<RequireOtpVerification />}>
                         <Route path="/verify-otp" element={<Otp />} />
                     </Route>
-=======
-          <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/admin/reports" element={<ReportsManagement />} />
-            <Route path="/admin/users" element={<AdminUsers />} />
-          </Route>
-          
-          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
-            <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
-          </Route>
-        </Route>
-      </Routes>
->>>>>>> main
 
                     {/* Profile (student or teacher) */}
                     <Route
@@ -118,13 +104,17 @@ function AppContent() {
                         <Route path="/teacher/course/new" element={<CreateCourse />} />
                     </Route>
 
-                    {/* Admin */}
-                    <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
-                        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                        <Route path="/admin/reports" element={<ReportsManagement />} />
-                    </Route>
-                </Route>
-            </Routes>
+          <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/reports" element={<ReportsManagement />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+          </Route>
+          
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+            <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
+          </Route>
+        </Route>
+      </Routes>
 
             <Footer />
         </BrowserRouter>

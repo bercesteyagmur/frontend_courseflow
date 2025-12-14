@@ -92,7 +92,7 @@ export default function CreateCourse() {
             );
 
             console.log("Course created, id:", response.data);
-            navigate("/");
+            navigate("/dashboard/teacher");
         } catch (err) {
             console.error("Failed to create course:", err);
         }
@@ -227,8 +227,8 @@ export default function CreateCourse() {
 
                     {/* Submit */}
                     <div className="text-center mb-5">
-                        <button type="submit" className="btn btn-create-lesson">
-                            create course
+                        <button type="submit" className="btn btn-primary btn-lg">
+                            Create course
                         </button>
                     </div>
                 </form>

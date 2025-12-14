@@ -13,7 +13,35 @@ export default function Header() {
   const handleLogout = async () => {
     await logout();
     navigate('/');
-  };
+    };
+
+    const handleHomeClick = () => {
+        if (!auth?.accessToken) {
+            navigate("/");
+            return;
+        }
+
+        // ADMIN
+        if (auth?.role === "Admin" || auth?.roles?.includes("ROLE_ADMIN")) {
+            navigate("/admin/dashboard");
+            return;
+        }
+
+        // TEACHER
+        if (auth?.roles?.includes("ROLE_TEACHER")) {
+            navigate("/dashboard/teacher");
+            return;
+        }
+
+        // STUDENT
+        if (auth?.roles?.includes("ROLE_STUDENT")) {
+            navigate("/dashboard/student");
+            return;
+        }
+
+        // fallback
+        navigate("/");
+    };
 
   return (
     <header className="header">
@@ -22,21 +50,31 @@ export default function Header() {
         style={{ padding: '1.2rem' }}
       >
         <div className="container-fluid">
-          <Link
+        <button
+            type="button"
+            onClick={handleHomeClick}
             className="navbar-brand brand d-flex align-items-center"
-            to="/"
-            style={{ gap: '0.5rem' }}
-          >
+            style={{
+                gap: "0.5rem",
+                background: "none",
+                border: "none",
+                padding: 0,
+                cursor: "pointer",
+            }}
+        >
             <img
-              src="/img/heroicons-outline_book-open.png"
-              alt="CourseFlow logo"
-              className="brand-logo"
-              style={{ width: 45 }}
+                src="/img/heroicons-outline_book-open.png"
+                alt="CourseFlow logo"
+                className="brand-logo"
+                style={{ width: 45 }}
             />
-            <span className="brand-text" style={{ fontWeight: 500, color: '#4b0a65' }}>
-              CourseFlow
+            <span
+                className="brand-text"
+                style={{ fontWeight: 500, color: "#4b0a65" }}
+            >
+                CourseFlow
             </span>
-          </Link>
+        </button>
 
           {/* Hamburger menu */}
           <button
