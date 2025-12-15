@@ -127,35 +127,45 @@ smoke_test:
   script:
     - npm run build
     - |
-      Write-Host "Starting Vite preview server..."
-
+      Write-Host "Starting server..."
+      
+      # Start server using PowerShell Job for better cleanup
       $job = Start-Job -ScriptBlock {
         Set-Location $using:PWD
-        npx vite preview --port 4173 --strictPort
+        npx serve -s dist -p 3000
       }
-
-      Start-Sleep -Seconds 6
-
+      
+      Start-Sleep -Seconds 5
+      
       Write-Host "Testing endpoint..."
       try {
-        $response = Invoke-WebRequest "http://localhost:4173" -UseBasicParsing -TimeoutSec 10
+        $response = Invoke-WebRequest "http://localhost:3000" -UseBasicParsing -TimeoutSec 10
         Write-Host "Smoke test passed — server reachable! Status: $($response.StatusCode)"
       } catch {
-        Write-Host "Could not reach http://localhost:4173"
+        Write-Host "Could not reach http://localhost:3000"
         Write-Host "Error: $($_.Exception.Message)"
         exit 1
       } finally {
         Write-Host "Stopping server..."
-        Stop-Job $job -ErrorAction SilentlyContinue
-        Remove-Job $job -Force -ErrorAction SilentlyContinue
-        Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        try {
+          # Properly stop the PowerShell job
+          Stop-Job $job -ErrorAction SilentlyContinue
+          Remove-Job $job -Force -ErrorAction SilentlyContinue
+          
+          # Kill any remaining serve processes
+          Get-Process | Where-Object { $_.ProcessName -like "*node*" -or $_.Name -like "*serve*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+          
+          Write-Host "Server stopped successfully"
+        } catch {
+          Write-Host "Warning: Could not cleanly stop server, but test completed"
+        }
       }
   dependencies:
     - install_dependencies
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  
+
 security_scan:
   stage: security
   image: node:${NODE_VERSION}
