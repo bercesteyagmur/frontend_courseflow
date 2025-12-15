@@ -6,6 +6,7 @@ const CourseCard = ({
     isExpanded,
     onToggleExpand,
     onGoToCourse,
+    onEnrollInCourse,
     onViewLesson,
     isEnrolled,
 }) => {
@@ -59,10 +60,17 @@ const CourseCard = ({
                         <button
                             type="button"
                             className="btn btn-primary btn-sm"
-                            onClick={onGoToCourse}
+                            onClick={() => {
+                                if (course.public) {
+                                    onGoToCourse();
+                                } else {
+                                    isEnrolled ? onGoToCourse() : onEnrollInCourse();
+                                }
+                            }}
                         >
-                            {isEnrolled ? "Go to course" : "Enroll in course"}
+                            {course.public ? "Go to course" : isEnrolled ? "Go to course" : "Enroll in course"}
                         </button>
+
                     </div>
                 </div>
 
