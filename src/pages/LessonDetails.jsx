@@ -1,6 +1,7 @@
 ﻿import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import useLessonDetails from "../hooks/useLessonDetails";
+import LessonContentRenderer from "../components/LessonContentRenderer";
 
 const LessonDetails = () => {
     const { courseId, lessonId } = useParams();
@@ -63,9 +64,7 @@ const LessonDetails = () => {
 
                             <div className="border rounded p-3 bg-light"> ///changing the display here
                                 {lesson.lessonContent ? (
-                                    <pre className="mb-0" style={{ whiteSpace: "pre-wrap" }}>
-                                        {lesson.lessonContent}
-                                    </pre>
+                                    <LessonContentRenderer lessonContent={lesson.lessonContent} />
                                 ) : (
                                     <p className="text-muted mb-0">
                                         No content defined for this lesson yet.

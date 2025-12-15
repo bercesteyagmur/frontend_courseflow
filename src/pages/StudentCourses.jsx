@@ -4,13 +4,16 @@ import useAuth from "../hooks/useAuth";
 import { getUserIdFromToken } from "../api/Jwt";
 import useCourses from "../hooks/useCourses";
 import CourseCard from "../components/CourseCard";
+import useAxiosPrivate from "../hooks/useAxiosPrivate.js";
 
 const StudentCourses = ({ mode = "all" }) => {
     const { auth } = useAuth();
     const navigate = useNavigate();
 
+    const axiosPrivate = useAxiosPrivate();
+
     const [searchTerm, setSearchTerm] = useState("");
-    const { courses, loading, error } = useCourses(searchTerm, mode);
+    const { courses, loading, error , setCourses } = useCourses(searchTerm, mode);
 
     const [expandedCourseIds, setExpandedCourseIds] = useState({});
 
@@ -30,6 +33,22 @@ const StudentCourses = ({ mode = "all" }) => {
         navigate(`/student/courses/${courseId}`);
     };
 
+    const handleEnrollInCourse = async (courseId) => {
+        try {
+            await axiosPrivate.put(`courses/enroll/${courseId}`)
+            setCourses(prev =>
+                prev.map(course =>
+                    (course.courseId ?? course.id) === courseId
+                        ? { ...course, enrolledStudents: [...(course.enrolledStudents || []), currentUserId] }
+                        : course
+                )
+            );
+        }
+        catch (err) {
+            console.error("Failed to enroll in course", err);
+        }
+    }
+
     const handleGoToLesson = (courseId, lessonId) => {
         navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
     };
@@ -40,7 +59,10 @@ const StudentCourses = ({ mode = "all" }) => {
         return course.enrolledStudents.includes(currentUserId);
     };
 
-    const filteredCourses = courses;
+    const filteredCourses = courses.map(course => ({
+        ...course,
+        public: course.public ?? false
+    }));
 
     const hasNoCourses = !loading && !error && filteredCourses.length === 0;
 
@@ -96,6 +118,7 @@ const StudentCourses = ({ mode = "all" }) => {
                                     isEnrolled={enrolled}
                                     onToggleExpand={() => toggleExpand(courseId)}
                                     onGoToCourse={() => handleGoToCourse(courseId)}
+                                    onEnrollInCourse={() => handleEnrollInCourse(courseId)}
                                     onViewLesson={(lessonId) =>
                                         handleGoToLesson(courseId, lessonId)
                                     }
