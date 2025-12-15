@@ -3,11 +3,14 @@ import { useAuth } from "../hooks/useAuth";
 import { getTeacherDashboardData } from "../api/dashboardService";
 import StatCard from "../components/dashboard/StatCard";
 import LessonCard from "../components/dashboard/LessonCard";
+import { useNavigate } from "react-router-dom";
+
 
 export default function TeacherDashboard() {
   const { auth } = useAuth();
   const [data, setData] = useState(null);
-  const [state, setState] = useState({ loading: true, error: null });
+    const [state, setState] = useState({ loading: true, error: null });
+    const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
@@ -58,9 +61,6 @@ export default function TeacherDashboard() {
     );
   }
 
-  const onCreateCourse = () => {
-    alert("Create Course clicked (wire route later)");
-  };
 
   return (
     <main className="container">
@@ -74,15 +74,24 @@ export default function TeacherDashboard() {
       >
         <div>
           <h1 style={{ margin: 0 }}>Welcome {data.user.firstName}</h1>
-        </div>
-        <button
-          type="button"
-          className="btn btn-primary btn-lg"
-          style={{ fontWeight: 500, padding: "0.5rem 1.5rem" }}
-          onClick={onCreateCourse}
-        >
-          Create new course
-        </button>
+          </div>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+            <button
+            type="button"
+            className="btn btn-outline-primary"
+            onClick={() => navigate("/teacher/lessons/new")}
+            >
+            Create lesson
+            </button>
+
+            <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => navigate("/teacher/course/new")}
+            >
+            Create course
+            </button>
+            </div>
       </div>
 
       <div className="grid grid-3" style={{ marginTop: "1rem" }}>

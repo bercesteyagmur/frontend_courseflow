@@ -1,6 +1,5 @@
 ﻿// src/pages/CreateLesson.jsx
 import React, { useState, useEffect } from "react";
-import "./CreateLesson.css";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import useAuth from "../hooks/useAuth";
 import { getUserIdFromToken } from "../api/Jwt";
@@ -8,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 
 export default function CreateLesson() {
     const [lessonName, setLessonName] = useState("");
-    const [description, setDescription] = useState("");
+    const [lessonDescription, setDescription] = useState("");
     const [newCourse, setNewCourse] = useState("");
 
     const [courses, setCourses] = useState([]);
@@ -28,7 +27,7 @@ export default function CreateLesson() {
                 if (!userId) return;
 
                 //should be on its own service
-                const res = await axiosPrivate.get("/courses/list");
+                const res = await axiosPrivate.get("/courses/course/list");
                 if (Array.isArray(res.data)) {
                     setCourses(res.data);
                 } else {
@@ -72,16 +71,16 @@ export default function CreateLesson() {
 
         try {
             const payload = {
-                name: lessonName,
-                description,
+                lessonName: lessonName,
+                lessonDescription,
                 courseId: selectedCourseId,
-                content: contents,
+                lessonContent: JSON.stringify(contents),
             };
 
             const response = await axiosPrivate.post("courses/create/lesson", payload);
 
             console.log("Lesson created, id:", response.data);
-            navigate("/");
+            navigate("/dashboard/teacher");
 
         } catch (err) {
             console.error("Failed to create lesson:", err);
@@ -96,9 +95,9 @@ export default function CreateLesson() {
     };
 
     return (
-        <main className="create-lesson-page">
+        <main className="container py-5" style={{ maxWidth: 1100 }}>
             <div className="container create-lesson-container">
-                <h1 className="create-lesson-title">Create Lesson</h1>
+                <h1 className="mb-4">Create Lesson</h1>
 
                 <form onSubmit={handleCreateLesson}>
                     {/* Lesson name */}
@@ -124,7 +123,7 @@ export default function CreateLesson() {
                             type="text"
                             className="form-control create-lesson-input"
                             placeholder="Short description"
-                            value={description}
+                            value={lessonDescription}
                             onChange={(e) => setDescription(e.target.value)}
                         />
                     </div>
@@ -136,9 +135,9 @@ export default function CreateLesson() {
                         <div className="row g-4 align-items-start">
                             <div className="col-md-6">
                                 <div className="course-list-card">
-                                    <ul className="list-unstyled mb-0">
+                                    <ul className="list-group">
                                         {courses.length === 0 && (
-                                            <li className="course-item text-muted">
+                                            <li className="list-group-item text-muted">
                                                 You haven’t created any courses yet.
                                             </li>
                                         )}
@@ -146,23 +145,15 @@ export default function CreateLesson() {
                                         {courses.map((course) => (
                                             <li
                                                 key={course.courseId}
-                                                className={`course-item ${selectedCourseId === course.courseId ? "selected" : ""
+                                                className={`list-group-item ${selectedCourseId === course.courseId ? "active" : ""
                                                     }`}
-                                                onClick={() => setSelectedCourseId(course.courseId)}
                                                 role="button"
-                                                tabIndex={0}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter" || e.key === " ") {
-                                                        setSelectedCourseId(course.courseId);
-                                                    }
-                                                }}
+                                                onClick={() => setSelectedCourseId(course.courseId)}
                                             >
-                                                <div className="d-flex flex-column">
-                                                    <strong>{course.courseName}</strong>
-                                                    {course.courseDescription && (
-                                                        <small className="text-muted">{course.courseDescription}</small>
-                                                    )}
-                                                </div>
+                                                <strong>{course.courseName}</strong>
+                                                {course.courseDescription && (
+                                                    <div className="small">{course.courseDescription}</div>
+                                                )}
                                             </li>
                                         ))}
                                     </ul>
@@ -189,21 +180,18 @@ export default function CreateLesson() {
                         </p>
                         {/* <div className="lesson-preview-box"> */}
 
-                            {contents.length > 0 && (
-                            <div className="added-content-list mt-4">
-                                {contents.map((item, index) => (
-                                    <div key={item.id} className="added-content-item">
-                                        <div className="added-content-header">
-                                            <span className="added-content-index">
-                                                {index + 1}.
-                                            </span>
-                                            <span className="added-content-type">
-                                                {item.type.toUpperCase()}
-                                            </span>
+                        {contents.length > 0 && (
+                            <div className="card mt-3">
+                                <div className="card-body">
+                                    {contents.map((item, index) => (
+                                        <div key={item.id} className="mb-3">
+                                            <div className="fw-semibold mb-1">
+                                                {index + 1}. {item.type.toUpperCase()}
+                                            </div>
+                                            <div className="text-muted">{item.value}</div>
                                         </div>
-                                        <p className="added-content-body">{item.value}</p>
-                                    </div>
-                                ))}
+                                    ))}
+                                </div>
                             </div>
                         )}
 
@@ -217,20 +205,19 @@ export default function CreateLesson() {
                             <div className="col-md-4">
                                 <div className="content-type-card">
                                     <p className="content-type-title">select content type ▾</p>
-                                    <ul className="list-unstyled mb-0">
+                                    <div className="btn-group mb-3">
                                         {["text", "image", "video url", "sound url"].map((type) => (
-                                            <li key={type}>
-                                                <button
-                                                    type="button"
-                                                    className={`content-type-btn ${selectedType === type ? "active" : ""
-                                                        }`}
-                                                    onClick={() => setSelectedType(type)}
-                                                >
-                                                    {type}
-                                                </button>
-                                            </li>
+                                            <button
+                                                key={type}
+                                                type="button"
+                                                className={`btn btn-outline-primary ${selectedType === type ? "active" : ""
+                                                    }`}
+                                                onClick={() => setSelectedType(type)}
+                                            >
+                                                {type}
+                                            </button>
                                         ))}
-                                    </ul>
+                                    </div>
                                 </div>
                             </div>
 
@@ -245,7 +232,7 @@ export default function CreateLesson() {
                                     </div>
 
                                     <textarea
-                                        className="form-control content-textarea"
+                                        className="form-control"
                                         rows={6}
                                         placeholder={placeholderByType[selectedType]}
                                         value={contentValue}
@@ -254,10 +241,10 @@ export default function CreateLesson() {
 
                                     <button
                                         type="button"
-                                        className="btn btn-purple mt-3"
+                                        className="btn btn-secondary mt-3"
                                         onClick={handleAddContent}
                                     >
-                                    add content
+                                        Add content
                                     </button>
                                 </div>
                             </div>
@@ -265,9 +252,9 @@ export default function CreateLesson() {
 
                         
                     </section>
-                    <div className="text-center mb-5">
-                        <button type="submit" className="btn btn-create-lesson">
-                        create lesson
+                    <div className="d-flex justify-content-end mt-5">
+                        <button type="submit" className="btn btn-primary btn-lg">
+                            Create lesson
                         </button>
                     </div>
                 </form>
