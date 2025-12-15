@@ -5,7 +5,8 @@ import useAuth from "../hooks/useAuth";
 
 function Landing() {
   const { auth } = useAuth();
-  const isTeacher = auth?.roles?.includes("ROLE_TEACHER");
+    const isTeacher = auth?.roles?.includes("ROLE_TEACHER");
+    const isStudent = auth?.roles?.includes("ROLE_STUDENT");
 
   // SECTION 3: courses - dynamically managable
   let courses = [
@@ -129,10 +130,14 @@ const scrollRef = useRef(null);
                         <p>Browse and explore courses</p>
                     </>
                     )}
-                  {isTeacher ? (
-                  <Link to="/teacher/lessons/new" className="btn btn-outline-primary">Create courses</Link>
-                  ) : (
-                  <Link to="/courses" className="btn btn-outline-primary">Explore Courses</Link>
+                    {isTeacher ? (
+                        <Link to="/teacher/lessons/new" className="btn btn-outline-primary">
+                            Create lessons
+                        </Link>
+                    ) : (
+                        <Link to="/student/courses" className="btn btn-outline-primary">
+                            Explore Courses
+                        </Link>
                   )}
                 </div>
               </div>
@@ -143,12 +148,41 @@ const scrollRef = useRef(null);
               <div className="card h-100">
                 <div className="card-body d-flex flex-column align-items-center">
                   <img src="/img/medal.png" alt="medal" className="mb-2" />
-                  <h3 className="h5">Leaderboards</h3>
-                  <p>Engage learners with competitive elements and achievement tracking</p>
-                  <button className="btn btn-outline-primary">View Rankings</button>
+                    {isTeacher ? (
+                        <>
+                            <h3 className="h5">Courses</h3>
+                            <p>Create, edit or delete your courses</p>
+                        </>
+                    ) : (
+                        <>
+                            <h3 className="h5">Leaderboards</h3>
+                            <p>Engage learners with competitive elements and achievement tracking</p>
+                        </>
+                    )}
+                    {isTeacher ? (
+                       <Link to="/teacher/course/new" className="btn btn-outline-primary">Create courses</Link>
+                    ) : (
+                       <Link to="/leaderboard" className="btn btn-outline-primary">View Rankings</Link>
+                    )}
                 </div>
               </div>
             </div>
+
+            {/* Card 4 – visible only for students */}
+            {isStudent && (
+                <div className="col-12 col-md-6 col-lg-4">
+                    <div className="card h-100">
+                        <div className="card-body d-flex flex-column align-items-center">
+                            <img src="/img/Book.png" alt="my courses" className="mb-2" />
+                            <h3 className="h5">My courses</h3>
+                            <p>See all courses you’re enrolled in and continue learning.</p>
+                            <Link to="/student/my-courses" className="btn btn-outline-primary">
+                                My courses
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            )}
           </div>
         </div>
       </section>

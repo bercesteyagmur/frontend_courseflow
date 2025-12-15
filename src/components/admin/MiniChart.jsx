@@ -1,6 +1,8 @@
 import { LineChart, Line, ResponsiveContainer } from "recharts";
 
 export default function MiniChart({ data }) {
+
+
   return (
     <div style={{ width: "100%", height: 50 }}>
       <ResponsiveContainer>
