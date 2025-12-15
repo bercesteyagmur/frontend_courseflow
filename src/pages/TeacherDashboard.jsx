@@ -92,8 +92,13 @@ export default function TeacherDashboard() {
             Create course
           </button>
 
-          {/* Making tests is available in the same place as making courses and lessons,
-          can be later linked up with lessons/courses in its own way */}
+          <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => navigate("/teacher/questions/new")}
+            >
+              Create question (for tests)
+          </button>
           <button
             type="button"
             className="btn btn-secondary"

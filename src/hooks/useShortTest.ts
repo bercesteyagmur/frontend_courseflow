@@ -5,19 +5,22 @@ import {
   getTestQuestions,
   startTestAttempt,
   submitTestAttempt,
-  getRemainingAttempts,
+  getRemainingAttempts, cancelTestAttempt
 } from "../api/shortTestService";
+import { QuestionType, Difficulty, TestStatus, TestDto, 
+  QuestionOptionDto, TestQuestionDto, TestAttemptDto, 
+  RemainingAttemptsDto } from "../types/testsTypes";
 
-const useShortTest = (testId) => {
+const useShortTest = (testId: number | null) => {
   const axiosPrivate = useAxiosPrivate();
 
-  const [testDetails, setTestDetails] = useState(null);
-  const [questions, setQuestions] = useState([]);
-  const [currentAttempt, setCurrentAttempt] = useState(null);
-  const [answers, setAnswers] = useState({});
-  const [remainingAttempts, setRemainingAttempts] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [testDetails, setTestDetails] = useState<TestDto | null>(null);
+  const [questions, setQuestions] = useState<TestQuestionDto[]>([]);
+  const [currentAttempt, setCurrentAttempt] = useState<TestAttemptDto | null>(null);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
 
   const fetchTestDetails = useCallback(async () => {
     if (!testId) return;
@@ -28,7 +31,7 @@ const useShortTest = (testId) => {
     try {
       const details = await getTestDetails(testId);
       setTestDetails(details);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error fetching test details:", err);
       setError(err.response?.data?.message || "Could not load test details.");
     } finally {
@@ -40,7 +43,7 @@ const useShortTest = (testId) => {
     if (!testId) return;
 
     try {
-      const data = await getRemainingAttempts(testId);
+      const data: RemainingAttemptsDto = await getRemainingAttempts(testId);
       setRemainingAttempts(data.remainingAttempts);
     } catch (err) {
       console.error("Error fetching remaining attempts:", err);
@@ -56,7 +59,7 @@ const useShortTest = (testId) => {
     try {
       const questionList = await getTestQuestions(testId);
       setQuestions(questionList);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error fetching questions:", err);
       setError(err.response?.data?.message || "Could not load questions.");
     } finally {
@@ -64,7 +67,7 @@ const useShortTest = (testId) => {
     }
   }, [testId]);
 
-  const handleStartAttempt = useCallback(async () => {
+  const handleStartAttempt = useCallback(async (): Promise<TestAttemptDto | null> => {
     if (!testId) return null;
 
     setLoading(true);
@@ -75,7 +78,7 @@ const useShortTest = (testId) => {
       setCurrentAttempt(attempt);
       await fetchQuestions();
       return attempt;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error starting test attempt:", err);
       setError(err.response?.data?.message || "Could not start test attempt.");
       return null;
@@ -84,7 +87,7 @@ const useShortTest = (testId) => {
     }
   }, [testId, fetchQuestions]);
 
-  const handleSubmitAttempt = useCallback(async () => {
+  const handleSubmitAttempt = useCallback(async (): Promise<TestAttemptDto | null> => {
     if (!currentAttempt || !testId) return null;
 
     setLoading(true);
@@ -102,7 +105,7 @@ const useShortTest = (testId) => {
         answersArray
       );
       return result;
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error submitting test attempt:", err);
       setError(err.response?.data?.message || "Could not submit test attempt.");
       return null;
@@ -111,19 +114,35 @@ const useShortTest = (testId) => {
     }
   }, [currentAttempt, testId, answers]);
 
-  const updateAnswer = useCallback((questionId, answer) => {
+  const updateAnswer = useCallback((questionId: number, answer: string) => {
     setAnswers((prev) => ({
       ...prev,
       [questionId]: answer,
     }));
   }, []);
 
-  const resetTest = useCallback(() => {
+  const cancelAttempt = useCallback(async () => {
+    if (!currentAttempt || !testId) return;
+    
+    try {
+      await cancelTestAttempt(testId, currentAttempt.attemptId);
+    } catch (err: any) {
+      console.error("Error cancelling attempt:", err);
+      // Don't throw - just log, we're resetting anyway
+    }
+  }, [currentAttempt, testId]);
+
+  const resetTest = useCallback(async () => {
+    // Cancel any in-progress attempt before resetting
+    if (currentAttempt) {
+      await cancelAttempt();
+    }
+    
     setCurrentAttempt(null);
     setQuestions([]);
     setAnswers({});
     setError("");
-  }, []);
+  }, [currentAttempt, testId]);
 
   return {
     testDetails,
@@ -139,6 +158,7 @@ const useShortTest = (testId) => {
     handleStartAttempt,
     handleSubmitAttempt,
     updateAnswer,
+    cancelAttempt,
     resetTest,
   };
 };

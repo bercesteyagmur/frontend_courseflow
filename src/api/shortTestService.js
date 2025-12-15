@@ -226,3 +226,13 @@ export async function getRemainingAttempts(testId) {
     throw err;
   }
 }
+
+export async function cancelTestAttempt(testId, attemptId) {
+  try {
+    const res = await API.delete(`/tests/${testId}/attempts/${attemptId}`);
+    return res.data;
+  } catch (err) {
+    console.error("Error cancelling test attempt:", err);
+    throw err;
+  }
+}
