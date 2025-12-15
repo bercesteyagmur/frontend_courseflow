@@ -129,26 +129,27 @@ smoke_test:
     - |
       Write-Host "Starting Vite preview server..."
 
-      $proc = Start-Process -FilePath "npx" 
-        -ArgumentList "vite preview --port 4173 --strictPort" 
-        -NoNewWindow -PassThru
+      $job = Start-Job -ScriptBlock {
+        Set-Location $using:PWD
+        npx vite preview --port 4173 --strictPort
+      }
 
       Start-Sleep -Seconds 6
 
       Write-Host "Testing endpoint..."
       try {
-        $response = Invoke-WebRequest "http://localhost:4173/" -UseBasicParsing -TimeoutSec 10
+        $response = Invoke-WebRequest "http://localhost:4173" -UseBasicParsing -TimeoutSec 10
         Write-Host "Smoke test passed — server reachable! Status: $($response.StatusCode)"
       } catch {
-        Write-Error "Smoke test failed"
-        Stop-Process -Id $proc.Id -Force
+        Write-Host "Could not reach http://localhost:4173"
+        Write-Host "Error: $($_.Exception.Message)"
         exit 1
-      }  
-      
-      Write-Host "Stopping server..."
-      Stop-Process -Id $proc.Id -Force
-      exit 0
-
+      } finally {
+        Write-Host "Stopping server..."
+        Stop-Job $job -ErrorAction SilentlyContinue
+        Remove-Job $job -Force -ErrorAction SilentlyContinue
+        Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+      }
   dependencies:
     - install_dependencies
   rules:
