@@ -18,10 +18,10 @@ import AchievementPopup from "./components/AchievementPopup";
 import AchievementProvider from "./context/AchievementProvider.jsx";
 import useAchievement from "./hooks/useAchievement.js";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import { ReportsManagement } from "./pages/ReportsManagement.jsx";
 import { AuthProvider } from "./context/AuthProvider.jsx";
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import TeacherDashboard from "./pages/TeacherDashboard.jsx";
+import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage.jsx";
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
@@ -63,7 +63,7 @@ function AppContent() {
 
           <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/admin/reports" element={<ReportsManagement />} />
+            <Route path="/admin/course-moderation" element={<AdminCourseModerationPage/>}/>
           </Route>
           <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
             <Route path="/dashboard/teacher" element={<TeacherDashboard />} />

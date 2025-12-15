@@ -12,11 +12,10 @@ import {
 export function ReportsTable({ reports, onStatusChange }) {
   const getTypeLabel = (type) => {
     const labels = {
-      harassment: "Harassment",
-      false_info: "False Information",
-      spam: "Spam",
-      inappropriate_content: "Inappropriate Content",
-      copyright: "Copyright",
+      HARASSMENT_BULLYING: "Harassment",
+      FALSE_INFORMATION: "False Information",
+      INAPPROPRIATE_CONTENT: "Inappropriate Content",
+      COPYRIGHT_VIOLATION: "Copyright",
       other: "Other",
     };
     return labels[type];
@@ -24,11 +23,10 @@ export function ReportsTable({ reports, onStatusChange }) {
 
   const getTypeClass = (type) => {
     const classes = {
-      harassment: "harassment",
-      false_info: "falseInfo",
-      spam: "spam",
-      inappropriate_content: "inappropriate",
-      copyright: "copyright",
+      HARASSMENT_BULLYING: "harassment",
+      FALSE_INFORMATION: "falseInfo",
+      INAPPROPRIATE_CONTENT: "inappropriate",
+      COPYRIGHT_VIOLATION: "copyright",
       other: "other",
     };
     return classes[type];
@@ -151,7 +149,7 @@ export function ReportsTable({ reports, onStatusChange }) {
                 <div className="actions">
                   <select
                     value={report.status}
-                    onChange={(e) => onStatusChange(report.id, e.target.value)}
+                    onChange={(e) => onStatusChange(report.id,e.target.value.toUpperCase())}
                     className="statusSelect"
                   >
                     <option value="pending">Pending</option>
