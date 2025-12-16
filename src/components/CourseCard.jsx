@@ -69,6 +69,7 @@ const CourseCard = ({
                             }}
                         >
                             {course.public ? "Go to course" : isEnrolled ? "Go to course" : "Enroll in course"}
+
                         </button>
 
                     </div>
