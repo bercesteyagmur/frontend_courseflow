@@ -67,7 +67,7 @@ const useCourses = (searchTerm, mode = "all") => {
         };
     }, [axiosPrivate, searchTerm, mode]);
 
-    return { courses, loading, error , setCourses };
+    return { courses, loading, error };
 };
 
 export default useCourses;
