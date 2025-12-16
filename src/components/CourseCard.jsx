@@ -6,15 +6,24 @@ const CourseCard = ({
     isExpanded,
     onToggleExpand,
     onGoToCourse,
-    onEnrollInCourse,
     onViewLesson,
+    onEditLesson,
     isEnrolled,
+    primaryButtonText,
+    onPrimaryAction,
+    showPrimaryAction = true,
+    extraActions = [],
+    showOwner = true,
 }) => {
     const courseName = course.courseName ?? course.name;
     const courseDescription =
         course.courseDescription ?? course.description ?? "";
     const ownerName = course.ownerName;
     const ownerId = course.ownerId;
+
+    const resolvedPrimaryText =
+        primaryButtonText ?? (isEnrolled ? "Go to course" : "Enroll in course");
+    const resolvedPrimaryAction = onPrimaryAction ?? onGoToCourse;
 
     return (
         <div className="card shadow-sm">
@@ -25,12 +34,12 @@ const CourseCard = ({
                         <p className="card-text text-muted mb-2">{courseDescription}</p>
 
                         <div className="mb-2">
-                            {ownerName && (
+                            {showOwner && ownerName && (
                                 <span className="badge bg-light text-dark me-2">
                                     Teacher: {ownerName}
                                 </span>
                             )}
-                            {!ownerName && ownerId != null && (
+                            {showOwner && !ownerName && ownerId != null && (
                                 <span className="badge bg-light text-dark me-2">
                                     Owner ID: {ownerId}
                                 </span>
@@ -57,21 +66,33 @@ const CourseCard = ({
                         >
                             {isExpanded ? "Hide lessons" : "Show lessons"}
                         </button>
-                        <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            onClick={() => {
-                                if (course.public) {
-                                    onGoToCourse();
-                                } else {
-                                    isEnrolled ? onGoToCourse() : onEnrollInCourse();
-                                }
-                            }}
-                        >
-                            {course.public ? "Go to course" : isEnrolled ? "Go to course" : "Enroll in course"}
+                        {showPrimaryAction && (
+                            <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={resolvedPrimaryAction}
+                                disabled={!resolvedPrimaryAction}
+                            >
+                                {resolvedPrimaryText}
+                            </button>
+                        )}
 
-                        </button>
-
+                        {Array.isArray(extraActions) &&
+                            extraActions
+                                .filter(Boolean)
+                                .map((a) => (
+                                    <button
+                                        key={a.key ?? a.label}
+                                        type="button"
+                                        className={
+                                            a.className ?? "btn btn-outline-primary btn-sm"
+                                        }
+                                        onClick={a.onClick}
+                                        disabled={!a.onClick}
+                                    >
+                                        {a.label}
+                                    </button>
+                                ))}
                     </div>
                 </div>
 
@@ -79,6 +100,7 @@ const CourseCard = ({
                     <LessonList
                         lessons={course.lessons || []}
                         onViewLesson={onViewLesson}
+                        onEditLesson={onEditLesson}
                         variant="inline"
                     />
                 )}

@@ -62,7 +62,7 @@ const LessonDetails = () => {
                             <h1 className="h4 mb-2">{lesson.lessonName}</h1>
                             <p className="text-muted mb-3">{lesson.lessonDescription}</p>
 
-                            <div className="border rounded p-3 bg-light">
+                            <div className="border rounded p-3 bg-light"> 
                                 {lesson.lessonContent ? (
                                     <LessonContentRenderer lessonContent={lesson.lessonContent} />
                                 ) : (
