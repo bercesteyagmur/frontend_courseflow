@@ -14,7 +14,10 @@ const TeacherCourses = () => {
         primaryButtonText: "Go to course",
         onPrimaryAction: () => navigate(`/teacher/courses/${courseId}`),
         showOwner: false,
-        onViewLesson: undefined,
+        onViewLesson: (lessonId) =>
+          navigate(`/teacher/courses/${courseId}/lessons/${lessonId}`),
+        onEditLesson: (lessonId) =>
+          navigate(`/teacher/courses/${courseId}/lessons/${lessonId}/edit`),
         extraActions: [
           {
             key: `edit-${courseId}`,

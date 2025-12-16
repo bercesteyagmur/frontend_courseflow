@@ -38,6 +38,8 @@ import CreateCourse from "./pages/CreateCourse.jsx";
 import TeacherCourses from "./pages/TeacherCourses.jsx";
 import TeacherCourseDetails from "./pages/TeacherCourseDetails.jsx";
 import EditCourse from "./pages/EditCourse.jsx";
+import TeacherLessonDetails from "./pages/TeacherLessonDetails.jsx";
+import EditLesson from "./pages/EditLesson.jsx";
 
 // Admin pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -101,6 +103,14 @@ function AppContent() {
 
             <Route path="/teacher/my-courses" element={<TeacherCourses />} />
             <Route path="/teacher/courses/:courseId" element={<TeacherCourseDetails />} />
+            <Route
+              path="/teacher/courses/:courseId/lessons/:lessonId"
+              element={<TeacherLessonDetails />}
+            />
+            <Route
+              path="/teacher/courses/:courseId/lessons/:lessonId/edit"
+              element={<EditLesson />}
+            />
             <Route path="/teacher/courses/:courseId/edit" element={<EditCourse />} />
           </Route>
 

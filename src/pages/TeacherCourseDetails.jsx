@@ -76,7 +76,16 @@ const TeacherCourseDetails = () => {
               )}
 
               <h2 className="h5 mb-3">Lessons</h2>
-              <LessonList lessons={course.lessons || []} variant="list" />
+              <LessonList
+                lessons={course.lessons || []}
+                variant="list"
+                onViewLesson={(lessonId) =>
+                  navigate(`/teacher/courses/${courseId}/lessons/${lessonId}`)
+                }
+                onEditLesson={(lessonId) =>
+                  navigate(`/teacher/courses/${courseId}/lessons/${lessonId}/edit`)
+                }
+              />
             </div>
           </div>
         )}

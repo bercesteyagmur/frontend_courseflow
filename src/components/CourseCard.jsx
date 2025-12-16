@@ -7,6 +7,7 @@ const CourseCard = ({
     onToggleExpand,
     onGoToCourse,
     onViewLesson,
+    onEditLesson,
     isEnrolled,
     primaryButtonText,
     onPrimaryAction,
@@ -99,6 +100,7 @@ const CourseCard = ({
                     <LessonList
                         lessons={course.lessons || []}
                         onViewLesson={onViewLesson}
+                        onEditLesson={onEditLesson}
                         variant="inline"
                     />
                 )}
