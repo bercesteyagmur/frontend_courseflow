@@ -4,6 +4,7 @@ import axios from "axios";
 import { ModerationModal } from "../../components/admin/ModerationModal";
 import "./AdminCourseModeration.css";
 import { ReportCard } from "./ReportCard";
+import AdminSidebar from "../../components/admin/AdminSidebar";
 
 const API_BASE_URL = "http://localhost:8080";
 
@@ -46,8 +47,6 @@ const reportApi = {
     return response.data;
   },
 };
-
-
 
 export default function AdminCourseModerationPage() {
   const [reports, setReports] = useState([]);
@@ -114,78 +113,86 @@ export default function AdminCourseModerationPage() {
   };
 
   return (
-    <div className="page">
-      <header className="header">
-        <h1>Course Moderation</h1>
-        <p>Review and take action on reported courses</p>
-      </header>
-
-      <div className="stats-bar">
-        <div className="stat-card pending">
-          <div className="stat-number">{stats.pendingCount}</div>
-          <div className="stat-label">Pending Reports</div>
+    <div className="container-fluid mt-4">
+      <div className="row">
+        <div className="col-md-3 mb-4">
+          <AdminSidebar />
         </div>
-        <div className="stat-card resolved">
-          <div className="stat-number">{stats.resolvedCount}</div>
-          <div className="stat-label">Resolved Reports</div>
-        </div>
-        <div className="stat-card total">
-          <div className="stat-number">{stats.totalCount}</div>
-          <div className="stat-label">Total Reports</div>
-        </div>
-      </div>
 
-      <div className="filter-tabs">
-        <button
-          className={filter === "PENDING" ? "tab-active" : "tab"}
-          onClick={() => setFilter("PENDING")}
-        >
-          Pending ({stats.pendingCount})
-        </button>
-        <button
-          className={filter === "RESOLVED" ? "tab-active" : "tab"}
-          onClick={() => setFilter("RESOLVED")}
-        >
-          Resolved ({stats.resolvedCount})
-        </button>
-      </div>
+        <div className="col-md-9">
+          <div className="page">
+            <header className="header">
+              <h1>Course Moderation</h1>
+              <p>Review and take action on reported courses</p>
+            </header>
 
-      {loading && <div className="loading">Loading reports...</div>}
-
-      {error && (
-        <div className="error">
-          Error: {error}
-          <button onClick={fetchReports}>Retry</button>
-        </div>
-      )}
-
-      {!loading && !error && (
-        <div className="reports-container">
-          {reports.length === 0 ? (
-            <div className="empty-state">
-              <p>No {filter.toLowerCase()} reports</p>
+            <div className="stats-bar">
+              <div className="stat-card pending">
+                <div className="stat-number">{stats.pendingCount}</div>
+                <div className="stat-label">Pending Reports</div>
+              </div>
+              <div className="stat-card resolved">
+                <div className="stat-number">{stats.resolvedCount}</div>
+                <div className="stat-label">Resolved Reports</div>
+              </div>
+              <div className="stat-card total">
+                <div className="stat-number">{stats.totalCount}</div>
+                <div className="stat-label">Total Reports</div>
+              </div>
             </div>
-          ) : (
-            reports.map((report) => (
-              <ReportCard
-                key={report.id}
-                report={report}
-                onTakeAction={() => setSelectedReport(report)}
-              />
-            ))
-          )}
-        </div>
-      )}
 
-      {selectedReport && (
-        <ModerationModal
-          report={selectedReport}
-          onCancel={() => setSelectedReport(null)}
-          onSubmit={handleModerate}
-        />
-      )}
+            <div className="filter-tabs">
+              <button
+                className={filter === "PENDING" ? "tab-active" : "tab"}
+                onClick={() => setFilter("PENDING")}
+              >
+                Pending ({stats.pendingCount})
+              </button>
+              <button
+                className={filter === "RESOLVED" ? "tab-active" : "tab"}
+                onClick={() => setFilter("RESOLVED")}
+              >
+                Resolved ({stats.resolvedCount})
+              </button>
+            </div>
+
+            {loading && <div className="loading">Loading reports...</div>}
+
+            {error && (
+              <div className="error">
+                Error: {error}
+                <button onClick={fetchReports}>Retry</button>
+              </div>
+            )}
+
+            {!loading && !error && (
+              <div className="reports-container">
+                {reports.length === 0 ? (
+                  <div className="empty-state">
+                    <p>No {filter.toLowerCase()} reports</p>
+                  </div>
+                ) : (
+                  reports.map((report) => (
+                    <ReportCard
+                      key={report.id}
+                      report={report}
+                      onTakeAction={() => setSelectedReport(report)}
+                    />
+                  ))
+                )}
+              </div>
+            )}
+
+            {selectedReport && (
+              <ModerationModal
+                report={selectedReport}
+                onCancel={() => setSelectedReport(null)}
+                onSubmit={handleModerate}
+              />
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
-
-

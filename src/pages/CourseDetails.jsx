@@ -1,92 +1,94 @@
-﻿import React from "react";
+﻿import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import useCourseDetails from "../hooks/useCourseDetails";
 import LessonList from "../components/LessonList";
+import { ReportModal } from "../components/ReportModal";
+import API from "../api/API";
 
 const CourseDetails = () => {
-    const { courseId } = useParams();
-    const navigate = useNavigate();
-    const { course, loading, error } = useCourseDetails(courseId);
+  const { courseId } = useParams();
+  const navigate = useNavigate();
+  const { course, loading, error } = useCourseDetails(courseId);
 
-    const handleViewLesson = (lessonId) => {
-        navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
-    };
+  const [showReport, setShowReport] = useState(false);
 
-    return (
-        <main className="py-4">
-            <div className="container">
-                <div className="mb-3 d-flex flex-wrap gap-3">
-                    <div className="mb-3 d-flex flex-wrap gap-3">
-                        <button
-                            type="button"
-                            className="btn btn-link p-0"
-                            onClick={() => navigate("/dashboard/student")}
-                        >
-                            ← Back to dashboard
-                        </button>
+  const handleViewLesson = (lessonId) => {
+    navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
+  };
 
-                        <button
-                            type="button"
-                            className="btn btn-link p-0"
-                            onClick={() => navigate("/student/courses")}
-                        >
-                            Back to all courses
-                        </button>
-                    </div>
-                </div>
+  const handleReportSubmit = (data) => {
+      const payload = {
+    ...data,
+    courseId: courseId,
+  };
+    try {
+      API.post("report/create", payload);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
-                {loading && (
-                    <div className="alert alert-info" role="alert">
-                        Loading course...
-                    </div>
-                )}
+  return (
+    <>
+      <ReportModal
+        show={showReport}
+        onClose={() => setShowReport(false)}
+        courseName={course?.courseName}
+        onSubmit={handleReportSubmit}
+      />
 
-                {!loading && error && (
-                    <div className="alert alert-danger" role="alert">
-                        {error}
-                    </div>
-                )}
+      <main className="py-4">
+        <div className="container">
+          <div className="mb-3 d-flex flex-wrap gap-3 align-items-center">
+            <button
+              type="button"
+              className="btn btn-link p-0"
+              onClick={() => navigate("/dashboard/student")}
+            >
+              ← Back to dashboard
+            </button>
 
-                {!loading && !error && course && (
-                    <div className="card shadow-sm">
-                        <div className="card-body">
-                            <h1 className="h4 mb-2">{course.courseName}</h1>
-                            <p className="text-muted mb-3">{course.courseDescription}</p>
+            <button
+              type="button"
+              className="btn btn-link p-0"
+              onClick={() => navigate("/student/courses")}
+            >
+              Back to all courses
+            </button>
 
-                            <div className="mb-3">
-                                {course.ownerName && (
-                                    <p className="mb-1">
-                                        <strong>Teacher:</strong> {course.ownerName}
-                                    </p>
-                                )}
-                                {Array.isArray(course.skills) && course.skills.length > 0 && (
-                                    <p className="mb-1">
-                                        <strong>Skills: </strong>
-                                        {course.skills.map((s) => (
-                                            <span
-                                                key={s.id ?? s.skillId ?? s.skillName}
-                                                className="badge bg-secondary text-light me-1 mb-1"
-                                            >
-                                                {s.skillName}
-                                            </span>
-                                        ))}
-                                    </p>
-                                )}
-                            </div>
+            <button
+              className="btn btn-danger ms-auto"
+              onClick={() => setShowReport(true)}
+            >
+              Report
+            </button>
+          </div>
 
-                            <h2 className="h5 mb-3">Lessons</h2>
+          {loading && <div className="alert alert-info">Loading course...</div>}
 
-                            <LessonList
-                                lessons={course.lessons || []}
-                                onViewLesson={handleViewLesson}
-                                variant="list"
-                            />
-                        </div>
-                    </div>
-                )}
+          {!loading && error && (
+            <div className="alert alert-danger">{error}</div>
+          )}
+
+          {!loading && course && (
+            <div className="card shadow-sm">
+              <div className="card-body">
+                <h1 className="h4 mb-2">{course.courseName}</h1>
+                <p className="text-muted mb-3">{course.courseDescription}</p>
+
+                <h2 className="h5 mb-3">Lessons</h2>
+
+                <LessonList
+                  lessons={course.lessons || []}
+                  onViewLesson={handleViewLesson}
+                />
+              </div>
             </div>
-        </main>
-    );
+          )}
+        </div>
+      </main>
+    </>
+  );
 };
 
 export default CourseDetails;
