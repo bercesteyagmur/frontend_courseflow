@@ -1,6 +1,6 @@
 import React from "react";
 
-const LessonList = ({ lessons, onViewLesson, variant = "inline" }) => {
+const LessonList = ({ lessons, onViewLesson, onEditLesson, variant = "inline" }) => {
   if (!Array.isArray(lessons) || lessons.length === 0) {
     return (
       <p className="text-muted mb-0">
@@ -29,14 +29,27 @@ const LessonList = ({ lessons, onViewLesson, variant = "inline" }) => {
                 <div className="text-muted small">{description}</div>
               </div>
 
-              {onViewLesson && (
-                <button
-                  type="button"
-                  className="btn btn-outline-primary btn-sm mt-2 mt-md-0"
-                  onClick={() => onViewLesson(id)}
-                >
-                  View lesson
-                </button>
+              {(onViewLesson || onEditLesson) && (
+                <div className="btn-group mt-2 mt-md-0" role="group">
+                  {onViewLesson && (
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary btn-sm"
+                      onClick={() => onViewLesson(id)}
+                    >
+                      View lesson
+                    </button>
+                  )}
+                  {onEditLesson && (
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary btn-sm"
+                      onClick={() => onEditLesson(id)}
+                    >
+                      Edit lesson
+                    </button>
+                  )}
+                </div>
               )}
             </li>
           );
@@ -63,14 +76,27 @@ const LessonList = ({ lessons, onViewLesson, variant = "inline" }) => {
               <h3 className="h6 mb-1">{name}</h3>
               <p className="mb-1 small text-muted">{description}</p>
             </div>
-            {onViewLesson && (
-              <button
-                type="button"
-                className="btn btn-outline-primary btn-sm mt-2 mt-md-0"
-                onClick={() => onViewLesson(id)}
-              >
-                View lesson
-              </button>
+            {(onViewLesson || onEditLesson) && (
+              <div className="btn-group mt-2 mt-md-0" role="group">
+                {onViewLesson && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={() => onViewLesson(id)}
+                  >
+                    View lesson
+                  </button>
+                )}
+                {onEditLesson && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary btn-sm"
+                    onClick={() => onEditLesson(id)}
+                  >
+                    Edit lesson
+                  </button>
+                )}
+              </div>
             )}
           </div>
         );

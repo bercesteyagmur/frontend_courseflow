@@ -86,6 +86,14 @@ export default function TeacherDashboard() {
 
           <button
             type="button"
+            className="btn btn-outline-primary"
+            onClick={() => navigate("/teacher/my-courses")}
+            >
+            My Courses
+            </button>
+
+            <button
+            type="button"
             className="btn btn-primary"
             onClick={() => navigate("/teacher/course/new")}
             >
