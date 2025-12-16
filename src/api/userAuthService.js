@@ -51,21 +51,25 @@ export const registerUser = async (
 };
 
 export const loginUser = async (email, password, setAuth, persist = false) => {
-  const response = await axiosPublic.post(
-    "/user/auth/login",
-    { email, password, persist },
-    { responseType: "text" }
-  );
+  try {
+    const response = await axiosPublic.post(
+      "/user/auth/login",
+      { email, password, persist },
+      { responseType: "text" }
+    );
 
-  const accessToken = response.data;
-  setAccessToken(accessToken);
+    const accessToken = response.data;
+    setAccessToken(accessToken);
 
-  const roles = getRolesFromToken(accessToken);
-  const isVerified = getAccountVerifiedFromToken(accessToken);
-  setAuth({ email, roles, accessToken, isVerified });
+    const roles = getRolesFromToken(accessToken);
+    const isVerified = getAccountVerifiedFromToken(accessToken);
+    setAuth({ email, roles, accessToken, isVerified });
 
-
-  return response;
+    return response;
+  } catch (error) {
+    // Return only the error message string
+    throw new Error(getErrorMessage(error));
+  }
 };
 
 export const getUserData = async () => {
@@ -74,7 +78,7 @@ export const getUserData = async () => {
     return response;
   } catch (error) {
     console.error("Error fetching user data:", error);
-    throw error;
+    throw new Error(getErrorMessage(error));
   }
 };
 
