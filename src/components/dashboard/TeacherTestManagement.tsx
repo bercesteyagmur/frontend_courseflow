@@ -1,15 +1,20 @@
+// components/dashboard/TeacherTestManagement.tsx
 import { useEffect, useState } from "react";
+
 import {
   getMyTests,
   publishTest,
   unpublishTest,
 } from "../../api/shortTestService";
+import EditTestModal from "../tests/EditTestModal";
 import { TestDto } from "../../types/testsTypes";
 
 export default function TeacherTestManagement() {
   const [tests, setTests] = useState<TestDto[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [editingTest, setEditingTest] = useState<TestDto | null>(null);
+  const [showEditModal, setShowEditModal] = useState<boolean>(false);
 
   useEffect(() => {
     let alive = true;
@@ -51,6 +56,21 @@ export default function TeacherTestManagement() {
       console.error("Error toggling test status:", err);
       alert("Failed to update test status. Please try again.");
     }
+  };
+
+  const handleEdit = (test: TestDto) => {
+    setEditingTest(test);
+    setShowEditModal(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+    setEditingTest(null);
+  };
+
+  const handleTestUpdated = async () => {
+    const updatedTests = await getMyTests();
+    setTests(updatedTests || []);
   };
 
   const publishedTests = tests.filter((test) => test.isAvailable === true);
@@ -95,6 +115,12 @@ export default function TeacherTestManagement() {
                     </p>
                   )}
                   <div className="d-flex gap-2 mt-2">
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={() => handleEdit(test)}
+                    >
+                      Edit
+                    </button>
                     <button
                       className="btn btn-warning btn-sm"
                       onClick={() => handleTogglePublish(test.id, true)}
@@ -141,6 +167,12 @@ export default function TeacherTestManagement() {
                   )}
                   <div className="d-flex gap-2 mt-2">
                     <button
+                      className="btn btn-primary btn-sm"
+                      onClick={() => handleEdit(test)}
+                    >
+                      Edit
+                    </button>
+                    <button
                       className="btn btn-success btn-sm"
                       onClick={() => handleTogglePublish(test.id, false)}
                     >
@@ -157,6 +189,13 @@ export default function TeacherTestManagement() {
           </p>
         )}
       </section>
+
+      <EditTestModal
+        isOpen={showEditModal}
+        onClose={handleCloseEditModal}
+        test={editingTest}
+        onTestUpdated={handleTestUpdated}
+      />
     </>
   );
 }

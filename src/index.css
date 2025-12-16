@@ -358,6 +358,7 @@
   font-weight: 700;
 }
 
+/* Commented out - empty rules
 .statCard.total div:last-child {
  
 }
@@ -377,6 +378,7 @@
 .statCard.critical div:last-child {
   
 }
+*/
 
 .tableContainer {
   max-width: 1280px;
@@ -523,8 +525,3 @@
 .resetButton:hover {
   background-color: #e5e7eb;
 }
-
-
-
-
-

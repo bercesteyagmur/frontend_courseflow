@@ -6,8 +6,6 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CreateLesson from "./pages/CreateLesson.jsx";
 import CreateCourse from "./pages/CreateCourse.jsx";
-import CreateQuestion from "./pages/CreateQuestion.jsx";
-import CreateTest from "./pages/CreateTest.jsx";
 import StudentCourses from "./pages/StudentCourses.jsx";
 import CourseDetails from "./pages/CourseDetails.jsx";
 import LessonDetails from "./pages/LessonDetails.jsx";
@@ -103,8 +101,6 @@ function AppContent() {
             <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
             <Route path="/teacher/lessons/new" element={<CreateLesson />} />
             <Route path="/teacher/course/new" element={<CreateCourse />} />
-            <Route path="/teacher/questions/new" element={<CreateQuestion />} />
-            <Route path="/teacher/tests/new" element={<CreateTest />} />
           </Route>
 
           <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>

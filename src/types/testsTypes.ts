@@ -1,4 +1,5 @@
 // types/testsTypes.ts
+import React from "react";
 
 // Shared Types
 export type TestStatus = "IN_PROGRESS" | "PASSED" | "FAILED" | "EXPIRED";
@@ -20,6 +21,52 @@ export interface CreateQuestionOptionDto {
   optionText: string;
   isCorrect: boolean;
   position: number | null;
+}
+
+export interface EditTestModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  test: TestDto | null;
+  onTestUpdated: () => void;
+}
+
+export interface CreateQuestionModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onQuestionCreated: () => void;
+}
+
+export interface CreateTestModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onTestCreated: () => void;
+}
+
+export interface TestModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  maxWidth?: string;
+  testId?: string;
+}
+
+export interface QuestionSelectorProps {
+  availableQuestions: QuestionDto[];
+  currentQuestionIds: number[];
+  selectedQuestionIds: number[];
+  onSelectionChange: (ids: number[]) => void;
+  onAdd: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+}
+
+export interface QuestionListProps {
+  questions: TestQuestionDto[];
+  onRemove: (questionId: number) => void;
+  loading?: boolean;
+  disabled?: boolean;
 }
 
 // Hook Types
