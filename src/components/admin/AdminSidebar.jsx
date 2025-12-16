@@ -35,10 +35,10 @@ export default function AdminSidebar() {
 
       {/* reports page with a red badge for new reports */}
       <NavLink
-        to="/admin/reports"
+        to="/admin/course-moderation"
         className="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
       >
-        Reports
+        Course moderation
 
         {/* red badge shown only if we have new reports */}
         {newReports > 0 && (

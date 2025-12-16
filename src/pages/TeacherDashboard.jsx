@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import { useAuth } from "../hooks/useAuth";
 import { getTeacherDashboardData } from "../api/dashboardService";
 import StatCard from "../components/dashboard/StatCard";
 import LessonCard from "../components/dashboard/LessonCard";
-import { useNavigate } from "react-router-dom";
-
 
 export default function TeacherDashboard() {
   const { auth } = useAuth();
@@ -74,17 +74,17 @@ export default function TeacherDashboard() {
       >
         <div>
           <h1 style={{ margin: 0 }}>Welcome {data.user.firstName}</h1>
-          </div>
-            <div style={{ display: "flex", gap: "0.5rem" }}>
-            <button
+        </div>
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <button
             type="button"
             className="btn btn-outline-primary"
             onClick={() => navigate("/teacher/lessons/new")}
             >
             Create lesson
-            </button>
+          </button>
 
-            <button
+          <button
             type="button"
             className="btn btn-outline-primary"
             onClick={() => navigate("/teacher/my-courses")}
@@ -98,8 +98,23 @@ export default function TeacherDashboard() {
             onClick={() => navigate("/teacher/course/new")}
             >
             Create course
-            </button>
-            </div>
+          </button>
+
+          <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => navigate("/teacher/questions/new")}
+            >
+              Create question (for tests)
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigate("/teacher/tests/new")}
+          >
+            Create short test
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-3" style={{ marginTop: "1rem" }}>

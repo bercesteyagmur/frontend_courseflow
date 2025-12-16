@@ -4,11 +4,16 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 // 1) Mock auth hook so component has an accessToken
-vi.mock("../../src/hooks/useAuth", () => ({
-  useAuth: () => ({
+vi.mock("../../src/hooks/useAuth", () => {
+  const useAuth = () => ({
     auth: { accessToken: "fake-token" },
-  }),
-}));
+    setAuth: vi.fn(),
+  });
+  return {
+    useAuth,
+    default: useAuth,
+  };
+});
 
 // 2) Mock API service that fetches dashboard data
 vi.mock("../../src/api/dashboardService", () => ({
