@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import { useAuth } from "../hooks/useAuth";
 import { getStudentDashboardData } from "../api/dashboardService";
 import StatCard from "../components/dashboard/StatCard";
@@ -6,12 +8,19 @@ import ProgressBar from "../components/dashboard/ProgressBar";
 import LessonCard from "../components/dashboard/LessonCard";
 import AchievementBadge from "../components/dashboard/AchievementBadge";
 import LeaderboardMini from "../components/dashboard/LeaderboardMini";
-import { useNavigate } from "react-router-dom";
+
+import { ShortTestModal } from "../components/ShortTestModal";
+import { getAvailableTests } from "../api/shortTestService";
 
 export default function StudentDashboard() {
   const { auth } = useAuth();
   const [data, setData] = useState(null);
   const [state, setState] = useState({ loading: true, error: null });
+  // Short test variables
+  const [availableTests, setAvailableTests] = useState([]);
+  const [selectedTestId, setSelectedTestId] = useState(null);
+  const [showTestModal, setShowTestModal] = useState(false);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -35,6 +44,29 @@ export default function StudentDashboard() {
       alive = false;
     };
   }, [auth?.accessToken]);
+
+  useEffect(() => {
+    const loadTests = async () => {
+      try {
+        const tests = await getAvailableTests();
+        setAvailableTests(tests || []);
+      } catch (err) {
+        console.error("Failed to load tests:", err);
+        setAvailableTests([]);
+      }
+    };
+    loadTests();
+  }, []);
+
+  const handleOpenTest = (testId) => {
+    setSelectedTestId(testId);
+    setShowTestModal(true);
+  };
+
+  const handleCloseTest = () => {
+    setShowTestModal(false);
+    setSelectedTestId(null);
+  };
 
   if (state.loading) {
     return (
@@ -107,6 +139,31 @@ export default function StudentDashboard() {
           label={`${data.weeklyGoalCompleted}/${data.weeklyGoalTarget} lessons`}
           showPercent={false}
         />
+        <h3 style={{ margin: 0 }}>Available Tests</h3>
+        {availableTests.length > 0 ? (
+          <div className="grid grid-3" style={{ marginTop: "0.5rem" }}>
+            {availableTests.map((test) => (
+              <div key={test.id} className="card">
+                <div className="card-body">
+                  <h5 className="card-title">{test.title}</h5>
+                  {test.description && (
+                    <p className="card-text text-muted small">{test.description}</p>
+                  )}
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => handleOpenTest(test.id)}
+                  >
+                    Take Test
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p style={{ color: "#6b7280", marginTop: "0.5rem" }}>
+            No tests available at the moment.
+          </p>
+        )}
       </section>
 
       <section style={{ marginTop: "1.25rem" }}>
@@ -163,6 +220,12 @@ export default function StudentDashboard() {
       <section style={{ marginTop: "1.25rem", marginBottom: "1.5rem" }}>
         <LeaderboardMini items={data.leaderboard} />
       </section>
+
+      <ShortTestModal
+        testId={selectedTestId}
+        show={showTestModal}
+        onClose={handleCloseTest}
+      />
     </main>
   );
 }

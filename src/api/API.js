@@ -1,5 +1,4 @@
 import axios from "axios";
-import React from "react";
 import { appConstants } from "../util/constants";
 
 const BASE_URL = appConstants.BASE_URL;
@@ -11,7 +10,6 @@ const API =
       "Content-Type": "application/json",},
     withCredentials: true,
   });
-
 
   // Public instance (used for refresh / login / register)
 export const axiosPublic = axios.create({
