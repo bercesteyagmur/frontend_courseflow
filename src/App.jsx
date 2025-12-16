@@ -40,8 +40,10 @@ function AppContent() {
 
   return (
     <BrowserRouter>
+    <div className="app-layout">
       <Header />
 
+<main className="app-content">
       <ToastContainer position="top-right" />
 
       {/* Global Achievement Popups */}
@@ -121,8 +123,9 @@ function AppContent() {
           </Route>
         </Route>
       </Routes>
-
+</main>
       <Footer />
+      </div>
     </BrowserRouter>
   );
 }
