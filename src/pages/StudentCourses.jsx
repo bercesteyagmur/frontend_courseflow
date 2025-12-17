@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import { getUserIdFromToken } from "../api/Jwt";
 import useCourses from "../hooks/useCourses";
-import CourseCard from "../components/CourseCard";
+import CoursesListPage from "../components/CoursesListPage";
 
 const StudentCourses = ({ mode = "all" }) => {
     const { auth } = useAuth();
@@ -12,19 +12,10 @@ const StudentCourses = ({ mode = "all" }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const { courses, loading, error } = useCourses(searchTerm, mode);
 
-    const [expandedCourseIds, setExpandedCourseIds] = useState({});
-
     const currentUserId =
         auth?.accessToken ? getUserIdFromToken(auth.accessToken) : null;
 
     const isMyCoursesView = mode === "enrolled";
-
-    const toggleExpand = (courseId) => {
-        setExpandedCourseIds((prev) => ({
-            ...prev,
-            [courseId]: !prev[courseId],
-        }));
-    };
 
     const handleGoToCourse = (courseId) => {
         navigate(`/student/courses/${courseId}`);
@@ -42,70 +33,35 @@ const StudentCourses = ({ mode = "all" }) => {
 
     const filteredCourses = courses;
 
-    const hasNoCourses = !loading && !error && filteredCourses.length === 0;
+    const title = isMyCoursesView ? "My courses" : "Available courses";
+    const emptyMessage = isMyCoursesView
+        ? "You are not enrolled in any courses yet."
+        : "No courses found.";
+
+    const getCardProps = useMemo(() => {
+        return (course, courseId) => {
+            const enrolled = isUserEnrolled(course);
+            return {
+                isEnrolled: enrolled,
+                onGoToCourse: () => handleGoToCourse(courseId),
+                onViewLesson: (lessonId) => handleGoToLesson(courseId, lessonId),
+                showOwner: true,
+            };
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentUserId]);
 
     return (
-        <main className="py-4">
-            <div className="container">
-                <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                    <h1 className="h3 mb-0">
-                        {isMyCoursesView ? "My courses" : "Available courses"}
-                    </h1>
-                    <div style={{ maxWidth: "280px", width: "100%" }}>
-                        <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Search courses..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                </div>
-
-                {loading && (
-                    <div className="alert alert-info" role="alert">
-                        Loading courses...
-                    </div>
-                )}
-
-                {!loading && error && (
-                    <div className="alert alert-warning" role="alert">
-                        {error}
-                    </div>
-                )}
-
-                {hasNoCourses && (
-                    <p className="text-muted">
-                        {isMyCoursesView
-                            ? "You are not enrolled in any courses yet."
-                            : "No courses found."}
-                    </p>
-                )}
-
-                <div className="row g-3">
-                    {filteredCourses.map((course) => {
-                        const courseId = course.courseId ?? course.id;
-                        const expanded = !!expandedCourseIds[courseId];
-                        const enrolled = isUserEnrolled(course);
-
-                        return (
-                            <div className="col-12" key={courseId}>
-                                <CourseCard
-                                    course={course}
-                                    isExpanded={expanded}
-                                    isEnrolled={enrolled}
-                                    onToggleExpand={() => toggleExpand(courseId)}
-                                    onGoToCourse={() => handleGoToCourse(courseId)}
-                                    onViewLesson={(lessonId) =>
-                                        handleGoToLesson(courseId, lessonId)
-                                    }
-                                />
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-        </main>
+        <CoursesListPage
+            title={title}
+            courses={filteredCourses}
+            loading={loading}
+            error={error}
+            emptyMessage={emptyMessage}
+            searchTerm={searchTerm}
+            onSearchTermChange={setSearchTerm}
+            getCourseCardProps={getCardProps}
+        />
     );
 };
 

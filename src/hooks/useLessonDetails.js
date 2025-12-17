@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import useAxiosPrivate from "./useAxiosPrivate";
 
-const useLessonDetails = (courseId, lessonId) => {
+const useLessonDetails = (courseId, lessonId, options = {}) => {
     const axiosPrivate = useAxiosPrivate();
+    const forbiddenMessage = options?.forbiddenMessage;
 
     const [lesson, setLesson] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -33,7 +34,7 @@ const useLessonDetails = (courseId, lessonId) => {
                 console.error("Error loading lesson:", err);
 
                 if (err.response?.status === 403) {
-                    setError("You are not enrolled in this course.");
+                    setError(typeof err.response?.data === "string" ? err.response.data : (forbiddenMessage || "You are not enrolled in this course."));
                 } else if (err.response?.status === 404) {
                     setError("Lesson not found.");
                 } else {
@@ -50,7 +51,7 @@ const useLessonDetails = (courseId, lessonId) => {
             isMounted = false;
             controller.abort();
         };
-    }, [axiosPrivate, courseId, lessonId]);
+    }, [axiosPrivate, courseId, lessonId, forbiddenMessage]);
 
     return { lesson, loading, error };
 };
