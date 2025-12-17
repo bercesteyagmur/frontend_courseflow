@@ -95,7 +95,7 @@ export default function Header() {
               <li className="nav-item auth-buttons" style={{ display: 'flex', gap: '2rem' }}>
 
                 {/* USER NAVBAR - ADMIN can see*/}
-                {auth?.accessToken && auth?.role == "Admin" && (
+                {auth?.accessToken && auth?.role == ("ROLE_ADMIN") && (
                   <div className="d-flex align-items-center" style={{ gap: '1.5rem' }}>
                     <NavLink to="/admin/dashboard" className="nav-link">Dashboard</NavLink>
                     <NavLink to="/admin/users" className="nav-link">Manage Users</NavLink>
@@ -104,7 +104,7 @@ export default function Header() {
                 )}
 
                 {/* USER NAVBAR - ADMIN cant see*/}
-                {auth?.role != "Admin" && auth?.accessToken && (
+                {auth?.accessToken && !auth?.roles?.includes("ROLE_ADMIN") && (
                   <div className="d-flex align-items-center" style={{ gap: '1.5rem' }}>
                     <NavLink to="/courses" className="nav-link">Courses</NavLink>
                     <NavLink to="/achievements" className="nav-link">Achievements</NavLink>
