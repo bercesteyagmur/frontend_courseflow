@@ -5,12 +5,20 @@ import { useAuth } from "../hooks/useAuth";
 import { getTeacherDashboardData } from "../api/dashboardService";
 import StatCard from "../components/dashboard/StatCard";
 import LessonCard from "../components/dashboard/LessonCard";
+import TeacherTestManagement from "../components/dashboard/TeacherTestManagement";
+import {
+  CreateQuestionModal,
+  CreateTestModal,
+} from "../components/tests";
 
 export default function TeacherDashboard() {
   const { auth } = useAuth();
   const [data, setData] = useState(null);
-    const [state, setState] = useState({ loading: true, error: null });
-    const navigate = useNavigate();
+  const [state, setState] = useState({ loading: true, error: null });
+  const navigate = useNavigate();
+  const [showCreateQuestionModal, setShowCreateQuestionModal] = useState(false);
+  const [showCreateTestModal, setShowCreateTestModal] = useState(false);
+  const [testRefreshKey, setTestRefreshKey] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -80,7 +88,7 @@ export default function TeacherDashboard() {
             type="button"
             className="btn btn-outline-primary"
             onClick={() => navigate("/teacher/lessons/new")}
-            >
+          >
             Create lesson
           </button>
 
@@ -96,21 +104,21 @@ export default function TeacherDashboard() {
             type="button"
             className="btn btn-primary"
             onClick={() => navigate("/teacher/course/new")}
-            >
+          >
             Create course
           </button>
 
           <button
-              type="button"
-              className="btn btn-outline-secondary"
-              onClick={() => navigate("/teacher/questions/new")}
-            >
-              Create question (for tests)
+            type="button"
+            className="btn btn-outline-secondary"
+            onClick={() => setShowCreateQuestionModal(true)}
+          >
+            Create question (for tests)
           </button>
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => navigate("/teacher/tests/new")}
+            onClick={() => setShowCreateTestModal(true)}
           >
             Create short test
           </button>
@@ -121,6 +129,25 @@ export default function TeacherDashboard() {
         <StatCard value={data.stats.courses} label="Courses created" />
         <StatCard value={data.stats.lessons} label="Estimated lessons" />
       </div>
+
+      <TeacherTestManagement key={testRefreshKey} />
+
+      <CreateQuestionModal
+        isOpen={showCreateQuestionModal}
+        onClose={() => setShowCreateQuestionModal(false)}
+        onQuestionCreated={() => {
+          setShowCreateQuestionModal(false);
+        }}
+      />
+
+      <CreateTestModal
+        isOpen={showCreateTestModal}
+        onClose={() => setShowCreateTestModal(false)}
+        onTestCreated={() => {
+          setShowCreateTestModal(false);
+          setTestRefreshKey((prev) => prev + 1);
+        }}
+      />
 
       <section style={{ marginTop: "1.25rem", marginBottom: "1.5rem" }}>
         <div
@@ -150,7 +177,7 @@ export default function TeacherDashboard() {
           </div>
         ) : (
           <p style={{ color: "#6b7280", marginTop: "0.5rem" }}>
-            You haven’t created any courses yet. Create your first course to get
+            You haven't created any courses yet. Create your first course to get
             started.
           </p>
         )}

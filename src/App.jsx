@@ -7,8 +7,6 @@ import Landing from "./pages/Landing";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import CreateQuestion from "./pages/CreateQuestion.jsx";
-import CreateTest from "./pages/CreateTest.jsx";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -94,8 +92,6 @@ function AppContent() {
                 <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
                 <Route path="/teacher/lessons/new" element={<CreateLesson />} />
                 <Route path="/teacher/course/new" element={<CreateCourse />} />
-                <Route path="/teacher/questions/new" element={<CreateQuestion />} />
-                <Route path="/teacher/tests/new" element={<CreateTest />} />
                 <Route path="/teacher/my-courses" element={<TeacherCourses />} />
                 <Route path="/teacher/courses/:courseId" element={<TeacherCourseDetails />} />
                 <Route

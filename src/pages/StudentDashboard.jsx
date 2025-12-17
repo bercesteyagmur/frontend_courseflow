@@ -9,7 +9,7 @@ import LessonCard from "../components/dashboard/LessonCard";
 import AchievementBadge from "../components/dashboard/AchievementBadge";
 import LeaderboardMini from "../components/dashboard/LeaderboardMini";
 
-import { ShortTestModal } from "../components/ShortTestModal";
+import { ShortTestModal } from "../components/tests/ShortTestModal";
 import { getAvailableTests } from "../api/shortTestService";
 
 export default function StudentDashboard() {
