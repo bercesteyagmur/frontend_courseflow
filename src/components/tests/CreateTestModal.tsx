@@ -4,6 +4,8 @@ import { createTest, addQuestionsToTest } from "../../api/shortTestService";
 import { useMyQuestions } from "../../hooks/useTestData";
 import { CreateTestModalProps } from "../../types/testsTypes";
 import { validateCreateTest } from "../../util/testUtils";
+import ErrorAlert from "./ErrorAlert";
+import ModalFooter from "./ModalFooter";
 import "./tests.css";
 
 export default function CreateTestModal({
@@ -86,24 +88,12 @@ export default function CreateTestModal({
   };
 
   const footer = (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        onClick={handleClose}
-        disabled={saving}
-      >
-        Cancel
-      </button>
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={handleSave}
-        disabled={saving}
-      >
-        {saving ? "Creating..." : "Create Test"}
-      </button>
-    </>
+    <ModalFooter
+      onCancel={handleClose}
+      onSave={handleSave}
+      saveLabel="Create Test"
+      saving={saving}
+    />
   );
 
   return (
@@ -114,11 +104,7 @@ export default function CreateTestModal({
       footer={footer}
       testId="create-test-modal"
     >
-      {error && (
-        <div className="alert alert-danger mb-4" role="alert">
-          {error}
-        </div>
-      )}
+      <ErrorAlert message={error} />
 
       <div className="mb-4">
         <label htmlFor="test-title" className="form-label">

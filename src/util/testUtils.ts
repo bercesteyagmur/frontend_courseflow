@@ -1,5 +1,5 @@
 // util/testUtils.ts
-import { QuestionType, Difficulty, CreateQuestionOptionDto } from "../types/testsTypes";
+import { QuestionType, Difficulty, CreateQuestionOptionDto, TestStatus } from "../types/testsTypes";
 
 export const getQuestionTypeLabel = (type: QuestionType | null): string => {
   switch (type) {
@@ -24,6 +24,22 @@ export const getDifficultyBadgeClass = (difficulty: Difficulty | null): string =
       return "bg-secondary";
   }
 };
+
+export const getStatusBadgeClass = (status: TestStatus | null): string => {
+  switch (status) {
+    case "PASSED":
+      return "bg-success";
+    case "FAILED":
+      return "bg-danger";
+    case "IN_PROGRESS":
+      return "bg-warning";
+    case "EXPIRED":
+      return "bg-secondary";
+    default:
+      return "bg-secondary";
+  }
+};
+
 
 export interface QuestionValidationResult {
   isValid: boolean;
@@ -118,4 +134,13 @@ export const validateCreateTest = (
   }
 
   return { isValid: true, error: null };
+};
+
+export const formatTime = (seconds: number | null): string => {
+  if (seconds === null || isNaN(seconds) || seconds < 0) {
+    return "0:00";
+  }
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
 };

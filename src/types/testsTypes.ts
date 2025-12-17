@@ -68,6 +68,41 @@ export interface QuestionListProps {
   loading?: boolean;
   disabled?: boolean;
 }
+export interface TrueFalseInputProps {
+  value: boolean | string | null;
+  onChange: (value: boolean | string) => void;
+  disabled?: boolean;
+  name?: string;
+  idPrefix?: string;
+  label?: string;
+}
+
+export interface QuestionAnswerInputProps {
+  question: TestQuestionDto;
+  answer: string | undefined;
+  onAnswerChange: (questionId: number, answer: string) => void;
+  disabled?: boolean;
+}
+
+
+export interface LoadingSpinnerProps {
+  message?: string;
+  className?: string;
+}
+
+export interface ErrorAlertProps {
+  message: string | null;
+  className?: string;
+}
+
+export interface ModalFooterProps {
+  onCancel: () => void;
+  onSave: () => void;
+  saveLabel?: string;
+  cancelLabel?: string;
+  saving?: boolean;
+  disabled?: boolean;
+}
 
 // Hook Types
 export type QuestionType = "MULTIPLE_CHOICE" | "TRUE_FALSE";

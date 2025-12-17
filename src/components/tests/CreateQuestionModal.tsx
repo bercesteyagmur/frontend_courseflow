@@ -6,6 +6,9 @@ import {
   CreateQuestionModalProps,
 } from "../../types/testsTypes";
 import { validateQuestion } from "../../util/testUtils";
+import TrueFalseInput from "./TrueFalseInput";
+import ErrorAlert from "./ErrorAlert";
+import ModalFooter from "./ModalFooter";
 import "./tests.css";
 
 export default function CreateQuestionModal({
@@ -123,24 +126,12 @@ export default function CreateQuestionModal({
   };
 
   const footer = (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        onClick={handleClose}
-        disabled={saving}
-      >
-        Cancel
-      </button>
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={handleSave}
-        disabled={saving}
-      >
-        {saving ? "Creating..." : "Create Question"}
-      </button>
-    </>
+    <ModalFooter
+      onCancel={handleClose}
+      onSave={handleSave}
+      saveLabel="Create Question"
+      saving={saving}
+    />
   );
 
   return (
@@ -151,11 +142,7 @@ export default function CreateQuestionModal({
       footer={footer}
       testId="create-question-modal"
     >
-      {error && (
-        <div className="alert alert-danger mb-4" role="alert">
-          {error}
-        </div>
-      )}
+      <ErrorAlert message={error} />
 
       <div className="mb-4">
         <label htmlFor="question-name" className="form-label">
@@ -211,33 +198,12 @@ export default function CreateQuestionModal({
 
       {questionType === "TRUE_FALSE" && (
         <div className="mb-4">
-          <label className="form-label">Correct Answer</label>
-          <div className="btn-group w-100" role="group">
-            <input
-              type="radio"
-              className="btn-check"
-              name="trueFalse"
-              id="true"
-              checked={trueFalseCorrect === true}
-              onChange={() => setTrueFalseCorrect(true)}
-              disabled={saving}
-            />
-            <label className="btn btn-outline-primary" htmlFor="true">
-              True
-            </label>
-            <input
-              type="radio"
-              className="btn-check"
-              name="trueFalse"
-              id="false"
-              checked={trueFalseCorrect === false}
-              onChange={() => setTrueFalseCorrect(false)}
-              disabled={saving}
-            />
-            <label className="btn btn-outline-primary" htmlFor="false">
-              False
-            </label>
-          </div>
+          <TrueFalseInput
+            value={trueFalseCorrect}
+            onChange={(value) => setTrueFalseCorrect(typeof value === "boolean" ? value : value === "true")}
+            disabled={saving}
+            label="Correct Answer"
+          />
         </div>
       )}
 

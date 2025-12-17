@@ -9,6 +9,8 @@ import {
 import { EditTestModalProps } from "../../types/testsTypes";
 import { useMyQuestions, useTestQuestions } from "../../hooks/useTestData";
 import { validateTestTitle } from "../../util/testUtils";
+import ErrorAlert from "./ErrorAlert";
+import ModalFooter from "./ModalFooter";
 import "./tests.css";
 
 export default function EditTestModal({
@@ -107,24 +109,12 @@ export default function EditTestModal({
   if (!test) return null;
 
   const footer = (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        onClick={onClose}
-        disabled={saving}
-      >
-        Cancel
-      </button>
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={handleSave}
-        disabled={saving}
-      >
-        {saving ? "Saving..." : "Save Changes"}
-      </button>
-    </>
+    <ModalFooter
+      onCancel={onClose}
+      onSave={handleSave}
+      saveLabel="Save Changes"
+      saving={saving}
+    />
   );
 
   return (
@@ -135,11 +125,7 @@ export default function EditTestModal({
       footer={footer}
       testId="edit-test-modal"
     >
-      {error && (
-        <div className="alert alert-danger mb-4" role="alert">
-          {error}
-        </div>
-      )}
+      <ErrorAlert message={error} />
 
       <div className="mb-4">
         <label htmlFor="test-title" className="form-label">
