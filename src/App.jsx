@@ -25,6 +25,8 @@ import useAchievement from "./hooks/useAchievement.js";
 
 import { AuthProvider } from "./context/AuthProvider.jsx";
 
+import CoursesPage from "./components/CoursesPage.jsx";
+
 // Student pages
 import StudentDashboard from "./pages/StudentDashboard.jsx";
 import StudentCourses from "./pages/StudentCourses.jsx";
@@ -75,6 +77,7 @@ function AppContent() {
 
               <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />}>
                 <Route path="/profile" element={<Profile />} />
+                <Route path="/courses/all" element={<CoursesPage />} />
               </Route>
 
               <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
