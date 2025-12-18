@@ -31,6 +31,28 @@ const TeacherCourses = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
+  const filterCourses = useMemo(() => {
+    return (list, term) => {
+      const q = (term || "").trim().toLowerCase();
+      if (!q) return list;
+
+      return list.filter((c) => {
+        const name = (c.courseName ?? c.name ?? "").toLowerCase();
+        const desc = (c.courseDescription ?? c.description ?? "").toLowerCase();
+        const matchesCourse = name.includes(q) || desc.includes(q);
+
+        const lessons = Array.isArray(c.lessons) ? c.lessons : [];
+        const matchesLesson = lessons.some((l) => {
+          const ln = (l.lessonName ?? l.name ?? "").toLowerCase();
+          const ld = (l.lessonDescription ?? l.description ?? "").toLowerCase();
+          return ln.includes(q) || ld.includes(q);
+        });
+
+        return matchesCourse || matchesLesson;
+      });
+    };
+  }, []);
+
   return (
     <CoursesListPage
       title="My courses"
@@ -41,6 +63,7 @@ const TeacherCourses = () => {
       searchTerm={searchTerm}
       onSearchTermChange={setSearchTerm}
       getCourseCardProps={getCardProps}
+      filterCourses={filterCourses}
     />
   );
 };

@@ -27,7 +27,16 @@ const CoursesListPage = ({
     return list.filter((c) => {
       const name = (c.courseName ?? c.name ?? "").toLowerCase();
       const desc = (c.courseDescription ?? c.description ?? "").toLowerCase();
-      return name.includes(q) || desc.includes(q);
+      const matchesCourse = name.includes(q) || desc.includes(q);
+
+      const lessons = Array.isArray(c.lessons) ? c.lessons : [];
+      const matchesLesson = lessons.some((l) => {
+        const ln = (l.lessonName ?? l.name ?? "").toLowerCase();
+        const ld = (l.lessonDescription ?? l.description ?? "").toLowerCase();
+        return ln.includes(q) || ld.includes(q);
+      });
+
+      return matchesCourse || matchesLesson;
     });
   }, [courses, searchTerm, filterCourses]);
 
