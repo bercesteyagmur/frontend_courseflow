@@ -6,6 +6,7 @@ import { CreateTestModalProps } from "../../types/testsTypes";
 import { validateCreateTest } from "../../util/testUtils";
 import ErrorAlert from "./ErrorAlert";
 import ModalFooter from "./ModalFooter";
+import useAchievement from "../../hooks/useAchievement";
 import "./tests.css";
 
 export default function CreateTestModal({
@@ -15,6 +16,7 @@ export default function CreateTestModal({
 }: CreateTestModalProps) {
   const { questions: availableQuestions, loading: loadingQuestions } =
     useMyQuestions();
+  const achievementContext = useAchievement();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [timeLimitMinutes, setTimeLimitMinutes] = useState("");
@@ -64,7 +66,15 @@ export default function CreateTestModal({
       const response = await createTest(payload);
       const testId = response.id;
 
+      setTimeout(() => {
+        achievementContext?.checkNow?.();
+      }, 1500);
+
       await addQuestionsToTest(testId, selectedQuestionIds);
+
+      setTimeout(() => {
+        achievementContext?.checkNow?.();
+      }, 1500);
 
       resetForm();
       onTestCreated();
