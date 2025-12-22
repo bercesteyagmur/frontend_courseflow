@@ -106,7 +106,7 @@ export default function Header() {
                 {/* USER NAVBAR - ADMIN cant see*/}
                 {auth?.accessToken && !auth?.roles?.includes("ROLE_ADMIN") && (
                   <div className="d-flex align-items-center" style={{ gap: '1.5rem' }}>
-                    <NavLink to="/courses" className="nav-link">Courses</NavLink>
+                    <NavLink to="/courses/all" className="nav-link">Courses</NavLink>
                     <NavLink to="/achievements" className="nav-link">Achievements</NavLink>
                     <NavLink to="/profile" className="nav-link">Profile</NavLink>
                   </div>
