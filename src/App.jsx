@@ -47,6 +47,7 @@ import EditLesson from "./pages/EditLesson.jsx";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers.jsx";
 import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage.jsx";
+import AdminActiveUsers from "./pages/admin/AdminActiveUsers.jsx";
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
@@ -115,6 +116,10 @@ function AppContent() {
                   element={<AdminCourseModerationPage />}
                 />
                 <Route path="/admin/users" element={<AdminUsers />} />
+              <Route
+              path="/admin/active-users"
+              element={<AdminActiveUsers />}
+            />
               </Route>
               <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
                 <Route path="/dashboard/teacher" element={<TeacherDashboard />} />

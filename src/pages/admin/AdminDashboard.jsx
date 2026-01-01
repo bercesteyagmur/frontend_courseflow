@@ -1,6 +1,7 @@
 import AdminSidebar from "../../components/admin/AdminSidebar.jsx";
 import AdminCards from "../../components/admin/AdminCards.jsx";
 import AdminActivityLog from "../../components/admin/AdminActivityLog.jsx";
+import ActiveUsersCard from "../../components/admin/ActiveUsersCard.jsx";
 
 export default function AdminDashboard() {
 
@@ -53,12 +54,8 @@ export default function AdminDashboard() {
                   
                 />
 
-                <AdminCards
-                  title="Active Students (Last 7 Days)"
-                  value={61}
-                  preview={<p>Most active: Michael K.</p>}
-                  chartData={activeChart}
-                />
+                {/* Active users card */}
+                <ActiveUsersCard />
 
 
               </div>
