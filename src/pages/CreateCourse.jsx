@@ -14,7 +14,7 @@ export default function CreateCourse() {
   const handleCreate = async ({
     courseName,
     courseDescription,
-    selectedSkillId,
+    selectedSkillIds,
     isPublic,
     mockContent,
   }) => {
@@ -32,7 +32,7 @@ export default function CreateCourse() {
       ownerId,
       courseName,
       courseDescription,
-      skills: [{ skillId: selectedSkillId }],
+      skills: (selectedSkillIds || []).map((id) => ({ skillId: id })),
       isPublic,
       mockContent,
     };
