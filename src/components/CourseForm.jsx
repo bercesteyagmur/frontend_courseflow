@@ -2,6 +2,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import "../pages/CreateLesson.css";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 
+const indentPx = 14;
+const flattenSkillTree = (nodes = [], level = 0) =>
+  nodes.flatMap((s) => [
+    { ...s, _level: level },
+    ...flattenSkillTree(s.subSkills || [], level + 1),
+  ]);
+
 const CourseForm = ({
   title,
   submitText,
@@ -15,7 +22,7 @@ const CourseForm = ({
   const [courseDescription, setCourseDescription] = useState("");
 
   const [skills, setSkills] = useState([]);
-  const [selectedSkillId, setSelectedSkillId] = useState(null);
+  const [selectedSkillIds, setSelectedSkillIds] = useState([]);
   const [skillSearch, setSkillSearch] = useState("");
 
   const [isPublic, setIsPublic] = useState(true);
@@ -40,27 +47,18 @@ const CourseForm = ({
       : initialCourse.skills
       ? Array.from(initialCourse.skills)
       : [];
-    const firstSkill = skillArray[0];
-    const firstSkillId = firstSkill?.skillId ?? firstSkill?.id ?? null;
-    setSelectedSkillId(firstSkillId);
+    const mappedIds = skillArray
+      .map((s) => s?.skillId ?? s?.id)
+      .filter((id) => id != null);
+    setSelectedSkillIds(mappedIds);
   }, [initialCourse]);
 
-  // Load and sort all skills
+  // Load all top-level skills (each may contain subSkills)
   useEffect(() => {
     const loadSkills = async () => {
       try {
-        const res = await axiosPrivate.get("/skills/list");
-
-        if (Array.isArray(res.data)) {
-          const sorted = [...res.data].sort((a, b) =>
-            (a.skillName || "").localeCompare(b.skillName || "", undefined, {
-              sensitivity: "base",
-            })
-          );
-          setSkills(sorted);
-        } else {
-          setSkills([]);
-        }
+        const res = await axiosPrivate.get("/skills/top-level");
+        setSkills(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
         console.error("Failed to load skills:", err);
         setSkills([]);
@@ -70,13 +68,28 @@ const CourseForm = ({
     loadSkills();
   }, [axiosPrivate]);
 
+  const flattenedSkills = useMemo(() => flattenSkillTree(skills), [skills]);
+
   const filteredSkills = useMemo(() => {
     const q = (skillSearch || "").trim().toLowerCase();
-    if (!q) return skills;
-    return skills.filter((skill) =>
-      (skill.skillName || "").toLowerCase().includes(q)
+    const base = !q
+      ? flattenedSkills
+      : flattenedSkills.filter((skill) =>
+          (skill.skillName || "").toLowerCase().includes(q)
+        );
+    const seen = new Set();
+    return base.filter((s) => {
+      if (seen.has(s.skillId)) return false;
+      seen.add(s.skillId);
+      return true;
+    });
+  }, [flattenedSkills, skillSearch]);
+
+  const toggleSkill = (id) => {
+    setSelectedSkillIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
-  }, [skills, skillSearch]);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -92,7 +105,7 @@ const CourseForm = ({
       return;
     }
 
-    if (!selectedSkillId) {
+    if (!selectedSkillIds.length) {
       setSubmitError("You must select at least one skill.");
       return;
     }
@@ -102,7 +115,7 @@ const CourseForm = ({
       await onSubmit?.({
         courseName: courseName.trim(),
         courseDescription: courseDescription.trim(),
-        selectedSkillId,
+        selectedSkillIds,
         isPublic,
         mockContent: mockContent.trim(),
       });
@@ -166,7 +179,7 @@ const CourseForm = ({
             <label className="form-label create-lesson-label">skill</label>
 
             <div className="row g-4 align-items-start">
-              {/* Skill list */}
+              {/* Skill list with sub-skills */}
               <div className="col-md-6">
                 <div className="course-list-card">
                   <ul className="list-unstyled mb-0">
@@ -178,14 +191,15 @@ const CourseForm = ({
                       <li
                         key={skill.skillId}
                         className={`course-item ${
-                          selectedSkillId === skill.skillId ? "selected" : ""
+                          selectedSkillIds.includes(skill.skillId) ? "selected" : ""
                         }`}
-                        onClick={() => setSelectedSkillId(skill.skillId)}
+                        onClick={() => toggleSkill(skill.skillId)}
                         role="button"
                         tabIndex={0}
+                        style={{ paddingLeft: `${(skill._level || 0) * indentPx}px` }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
-                            setSelectedSkillId(skill.skillId);
+                            toggleSkill(skill.skillId);
                           }
                         }}
                       >
@@ -210,6 +224,9 @@ const CourseForm = ({
                   value={skillSearch}
                   onChange={(e) => setSkillSearch(e.target.value)}
                 />
+                <div className="text-muted small">
+                  Tip: sub-skills are shown indented. Click to select multiple.
+                </div>
               </div>
             </div>
           </section>
