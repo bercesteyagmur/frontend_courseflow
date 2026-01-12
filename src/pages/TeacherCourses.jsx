@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CoursesListPage from "../components/CoursesListPage";
 import useTeacherCourses from "../hooks/useTeacherCourses";
@@ -28,7 +28,6 @@ const TeacherCourses = () => {
         ],
       };
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
   const filterCourses = useMemo(() => {

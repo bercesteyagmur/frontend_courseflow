@@ -10,7 +10,7 @@ export function useMyQuestions() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadQuestions = async () => {
+  const loadQuestions = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -21,20 +21,17 @@ export function useMyQuestions() {
         err instanceof Error ? err.message : "Failed to load questions";
       setError(errorMessage);
       console.error("Error loading questions:", err);
+      setQuestions([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadQuestions();
-  }, []);
+  }, [loadQuestions]);
 
-  const reload = useCallback(() => {
-    loadQuestions();
-  }, []);
-
-  return { questions, loading, error, reload };
+  return { questions, loading, error, reload: loadQuestions };
 }
 
 export function useTestQuestions(testId: number | null) {

@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet, useSearchParams } from "react-router-dom";
 import { verifyTokenForResetPassword } from "../api/userAuthService";
-import { useSearchParams } from "react-router-dom";
 
-//PTP = public token password
-//for reseting password not logged in.
+// PTP = public token password
+// for resetting password when not logged in
 export const RequiredPTPAuth = () => {
   const [searchParams] = useSearchParams();
   const [data, setData] = useState(null);
@@ -18,7 +17,7 @@ export const RequiredPTPAuth = () => {
         const response = await verifyTokenForResetPassword(tokenP);
         setData(response);
       } catch (error) {
-        console.log(error);
+        console.error("Error:", error);
         setData({ status: 401 }); // Set error status
       } finally {
         setLoading(false);
@@ -52,4 +51,3 @@ export const RequiredPTPAuth = () => {
     );
   }
 };
-

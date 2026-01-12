@@ -100,7 +100,7 @@ export const Login = () => {
  
             <button
               type="submit"
-              className="btn btn-success w-100"
+              className="btn btn-primary w-100"
               disabled={loading}
             >
               {loading ? "Signing in..." : "Sign in"}

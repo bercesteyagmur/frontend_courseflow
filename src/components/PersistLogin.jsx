@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import useRefreshToken from "../hooks/useRefreshToken.js";
 import useAuth from "../hooks/useAuth";
+import { setAccessToken } from "../api/API";
 
 
 const PersistLogin = () => {
@@ -10,6 +11,13 @@ const PersistLogin = () => {
     const { auth } = useAuth();
     const hasChecked = useRef(false);
 
+
+    useEffect(() => {
+        // Sync access token to module-level variable whenever auth changes
+        if (auth?.accessToken) {
+            setAccessToken(auth.accessToken);
+        }
+    }, [auth?.accessToken]);
 
     useEffect(() => {
         // Only run once on mount to restore session
@@ -40,9 +48,6 @@ const PersistLogin = () => {
         }
     }, [auth?.accessToken, refresh])
 
-
-    useEffect(() => {
-    }, [isLoading])
     return (
         <>
             {!isLoading ? <Outlet /> : <p>Loading...</p>}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TestModal from "./TestModal";
 import { createTest, addQuestionsToTest } from "../../api/shortTestService";
 import { useMyQuestions } from "../../hooks/useTestData";
@@ -14,8 +14,14 @@ export default function CreateTestModal({
   onClose,
   onTestCreated,
 }: CreateTestModalProps) {
-  const { questions: availableQuestions, loading: loadingQuestions } =
+  const { questions: availableQuestions, loading: loadingQuestions, reload: reloadQuestions } =
     useMyQuestions();
+  
+  useEffect(() => {
+    if (isOpen) {
+      reloadQuestions();
+    }
+  }, [isOpen, reloadQuestions]);
   const achievementContext = useAchievement();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");

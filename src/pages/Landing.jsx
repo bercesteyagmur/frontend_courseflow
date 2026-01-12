@@ -5,15 +5,15 @@ import useAuth from "../hooks/useAuth";
 
 function Landing() {
   const { auth } = useAuth();
-    const isTeacher = auth?.roles?.includes("ROLE_TEACHER");
-    const isStudent = auth?.roles?.includes("ROLE_STUDENT");
+  const isTeacher = auth?.roles?.includes("ROLE_TEACHER");
+  const isStudent = auth?.roles?.includes("ROLE_STUDENT");
 
   // SECTION 3: courses - dynamically managable
   let courses = [
     { id: 1, title: "Python for Beginners", lessons: "10 Lessons", author: "Kevin Mitnick",  img: "/img/pyt.png" },
     { id: 2, title: "History for Nerds",    lessons: "1526 Lessons", author: "A. Lindner",   img: "/img/history.png" },
     { id: 3, title: "Fashion Design for Chads", lessons: "82 Lessons", author: "J. W. Anderson", img: "/img/fash_des.png" },
-    { id: 4, title: "UX Design Basics", lessons: "15 Lessons", author: "Don Norman", img: "../../public/img/uxdesign.jpg" }
+    { id: 4, title: "UX Design Basics", lessons: "15 Lessons", author: "Don Norman", img: "/img/uxdesign.jpg" }
   ];
 
 // TO DO:  After the courses are created, each course card should be clickable
@@ -88,8 +88,9 @@ const scrollRef = useRef(null);
           <span className="available">Now Available for Universities</span>
           <h1 className="title mt-4">Learn Smarter with CourseFlow</h1>
           <p className="desc">
-            Proin sit amet libero efficitur, euismod sapien quis, maximus tellus.
-            Aenean commodo lacinia porta. Nunc nec lobortis leo.
+            A modern learning platform that helps students track their progress, 
+            teachers create engaging courses, and universities deliver quality education. 
+            Start your learning journey today.
           </p>
           <img src="/img/Chalkboard.png" alt="chalk" className="chalk" />
           <img src="/img/Book.png" alt="book" className="book" />
@@ -107,9 +108,9 @@ const scrollRef = useRef(null);
               <div className="card h-100">
                 <div className="card-body d-flex flex-column align-items-center">
                   <img src="/img/map.png" alt="map" className="mb-2" />
-                  <h3 className="h5">Personal RoadMap</h3>
-                  <p>Create your own roadmap</p>
-                  <button className="btn btn-outline-primary">Create RoadMap</button>
+                  <h3 className="h5">Learning Path</h3>
+                  <p>Create your own learning path</p>
+                  <button className="btn btn-outline-primary">Create Learning Path</button>
                 </div>
               </div>
             </div>
@@ -155,14 +156,16 @@ const scrollRef = useRef(null);
                         </>
                     ) : (
                         <>
-                            <h3 className="h5">Leaderboards</h3>
-                            <p>Engage learners with competitive elements and achievement tracking</p>
+                            <h3 className="h5">Achievements</h3>
+                            <p>Track your progress and earn badges</p>
                         </>
                     )}
                     {isTeacher ? (
                        <Link to="/teacher/course/new" className="btn btn-outline-primary">Create courses</Link>
                     ) : (
-                       <Link to="/leaderboard" className="btn btn-outline-primary">View Rankings</Link>
+                       <Link to="/achievements" className="btn btn-outline-primary">
+                         View Achievements
+                       </Link>
                     )}
                 </div>
               </div>
@@ -175,7 +178,7 @@ const scrollRef = useRef(null);
                         <div className="card-body d-flex flex-column align-items-center">
                             <img src="/img/Book.png" alt="my courses" className="mb-2" />
                             <h3 className="h5">My courses</h3>
-                            <p>See all courses you’re enrolled in and continue learning.</p>
+                            <p>See all courses you're enrolled in and continue learning.</p>
                             <Link to="/student/my-courses" className="btn btn-outline-primary">
                                 My courses
                             </Link>
@@ -190,7 +193,7 @@ const scrollRef = useRef(null);
       {/* SECTION 3 */}
       <section className="section3 py-5 bg-light">
         <div className="container-fluid position-relative">
-          <h2 className="title h4 mb-4 text-start">Explore our courses</h2>
+          <h2 className="title h4 mb-4 text-center">Explore our courses</h2>
           
    
    <button data-scroll="back" className="scroll-btn left" onClick={handleScroll} >
@@ -211,25 +214,20 @@ const scrollRef = useRef(null);
       {/* SECTION 4 */}
       <section className="section4 py-5">
         <div className="container">
-          <h2 className="title h4 mb-4 text-start">What other users say</h2>
+          <h2 className="title h4 mb-4 text-center">What other users say</h2>
           <div className="row g-3 justify-content-center">{reviewsCards}</div>
         </div>
       </section>
 
+
       {/* SECTION 5 */}
-      <section className="section5 text-center py-5" style={{ background: 'url("/img/ellipse.png") no-repeat center top' }}>
+      <section className="section5 text-center py-5">
         <div className="container">
           <h2 className="title h3">Ready to Start Your Learning Journey?</h2>
           <p className="desc">
             Join CourseFlow today and discover a new way to learn and teach
           </p>
-          <Link to="/signup" className="btn btn-primary"
-          style={{
-                    background: '#fff',
-                    color: '#000',
-                    border: '1px solid #000',
-                    fontWeight: 500,
-                  }}
+          <Link to="/signup" className="btn btn-signup"
                   >Sign up for free
                   </Link>
         </div>

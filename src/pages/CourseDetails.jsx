@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+﻿import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import useCourseDetails from "../hooks/useCourseDetails";
 import LessonList from "../components/LessonList";
@@ -24,7 +24,7 @@ const CourseDetails = () => {
     try {
       API.post("report/create", payload);
     } catch (error) {
-      console.log(error);
+      console.error("Error loading course:", error);
     }
   };
 

@@ -91,7 +91,6 @@ const AchievementProvider = ({ children }) => {
             const notSeenBefore = !seenIds.current.has(achievement.id);
 
             if (isRecentlyEarned && notSeenBefore) {
-              console.log("Found recently earned achievement:", achievement);
               seenIds.current.add(achievement.id);
               setNewAchievement(achievement);
               setShowPopup(true);
