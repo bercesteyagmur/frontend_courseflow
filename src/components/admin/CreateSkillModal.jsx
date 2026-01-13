@@ -142,7 +142,6 @@ export default function CreateSkillModal({
             <Form.Label>Prerequisites (Optional)</Form.Label>
             <div style={{ maxHeight: "200px", overflowY: "auto", border: "1px solid #dee2e6", borderRadius: "4px", padding: "8px" }}>
               {availableSkills
-                .filter((s) => s.skillId !== parentSkillId)
                 .map((skill) => (
                   <Form.Check
                     key={skill.skillId}
