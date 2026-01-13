@@ -63,6 +63,7 @@ export default function AdminSkills() {
                 <th>Name</th>
                 <th>Description</th>
                 <th>Parent Skill</th>
+                <th>Prerequisites</th>
                 <th className="text-end">Actions</th>
               </tr>
             </thead>
@@ -72,6 +73,11 @@ export default function AdminSkills() {
                   <td>{skill.skillName}</td>
                   <td>{skill.skillDescription}</td>
                   <td>{skill.parentSkillId ? `ID: ${skill.parentSkillId}` : "—"}</td>
+                  <td>
+                    {skill.prerequisiteIds && skill.prerequisiteIds.length > 0
+                      ? skill.prerequisiteIds.join(", ")
+                      : "—"}
+                  </td>
                   <td className="text-end">
                     <button
                       className="btn btn-sm btn-outline-danger"
