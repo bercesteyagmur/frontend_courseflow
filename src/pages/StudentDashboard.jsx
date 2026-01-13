@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
 import { getStudentDashboardData } from "../api/dashboardService";
@@ -8,6 +7,7 @@ import ProgressBar from "../components/dashboard/ProgressBar";
 import LessonCard from "../components/dashboard/LessonCard";
 import AchievementBadge from "../components/dashboard/AchievementBadge";
 import LeaderboardMini from "../components/dashboard/LeaderboardMini";
+import DashboardButton from "../components/dashboard/DashboardButton";
 
 import { ShortTestModal } from "../components/tests/ShortTestModal";
 import { getAvailableTests } from "../api/shortTestService";
@@ -20,8 +20,6 @@ export default function StudentDashboard() {
   const [availableTests, setAvailableTests] = useState([]);
   const [selectedTestId, setSelectedTestId] = useState(null);
   const [showTestModal, setShowTestModal] = useState(false);
-
-  const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
@@ -108,21 +106,13 @@ export default function StudentDashboard() {
               <h1 style={{ margin: 0 }}>Welcome {data.user.firstName}</h1>
 
               <div className="d-flex gap-2">
-                  <button
-                      type="button"
-                      className="btn btn-outline-primary"
-                      onClick={() => navigate("/student/my-courses")}
-                  >
+                  <DashboardButton to="/student/my-courses">
                       My courses
-                  </button>
+                  </DashboardButton>
 
-                  <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => navigate("/student/courses")}
-                  >
+                  <DashboardButton to="/student/courses">
                       Explore courses
-                  </button>
+                  </DashboardButton>
               </div>
           </div>
 
