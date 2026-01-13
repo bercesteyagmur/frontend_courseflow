@@ -12,11 +12,10 @@ export default function AdminDashboard() {
   { text: "Feedback #42 marked as reviewed", time: "30 min ago", type: "feedback" },
 ];
 
- 
-
-  const activeChart = [
-    { value: 40 }, { value: 50 }, { value: 55 }, { value: 61 }
-  ];
+  // Unused vars
+  // const activeChart = [
+  //   { value: 40 }, { value: 50 }, { value: 55 }, { value: 61 }
+  // ];
 
 
   return (
