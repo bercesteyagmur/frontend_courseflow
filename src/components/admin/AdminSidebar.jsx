@@ -33,6 +33,14 @@ export default function AdminSidebar() {
         Manage Courses
       </NavLink>
 
+      {/* manage skills page */}
+      <NavLink 
+        to="/admin/skills" 
+        className="list-group-item list-group-item-action"
+      >
+        Manage Skills
+      </NavLink>
+
       {/* reports page with a red badge for new reports */}
       <NavLink
         to="/admin/course-moderation"

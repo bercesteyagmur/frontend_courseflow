@@ -48,6 +48,7 @@ import EditLesson from "./pages/EditLesson";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage";
+import AdminSkills from "./pages/admin/AdminSkills";
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
@@ -116,6 +117,7 @@ function AppContent() {
                   element={<AdminCourseModerationPage />}
                 />
                 <Route path="/admin/users" element={<AdminUsers />} />
+                <Route path="/admin/skills" element={<AdminSkills />} />
               </Route>
             </Route>
 
