@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 import CreateSkillModal from "../../components/admin/CreateSkillModal";
 
@@ -7,6 +7,18 @@ export default function AdminSkills() {
   const [skills, setSkills] = useState([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // Create a lookup map for skill names by ID
+  const skillNameById = useMemo(() => {
+    const map = {};
+    skills.forEach((skill) => {
+      map[skill.skillId] = skill.skillName;
+    });
+    return map;
+  }, [skills]);
+
+  // Helper to get skill name by ID
+  const getSkillName = (id) => skillNameById[id] || `Unknown (${id})`;
 
   const loadSkills = async () => {
     setLoading(true);
@@ -72,10 +84,14 @@ export default function AdminSkills() {
                 <tr key={skill.skillId}>
                   <td>{skill.skillName}</td>
                   <td>{skill.skillDescription}</td>
-                  <td>{skill.parentSkillId ? `ID: ${skill.parentSkillId}` : "—"}</td>
+                  <td>
+                    {skill.parentSkillId
+                      ? getSkillName(skill.parentSkillId)
+                      : "—"}
+                  </td>
                   <td>
                     {skill.prerequisiteIds && skill.prerequisiteIds.length > 0
-                      ? skill.prerequisiteIds.join(", ")
+                      ? skill.prerequisiteIds.map(getSkillName).join(", ")
                       : "—"}
                   </td>
                   <td className="text-end">
