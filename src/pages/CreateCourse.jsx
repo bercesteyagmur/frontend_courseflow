@@ -37,6 +37,7 @@ export default function CreateCourse() {
       mockContent,
     };
 
+    console.log("Submitting payload:", payload); // Debug log
     await axiosPrivate.post("/courses/create/course", payload);
     navigate("/dashboard/teacher");
   };
