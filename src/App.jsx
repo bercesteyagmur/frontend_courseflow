@@ -20,33 +20,34 @@ import { UnAuthorized } from "./components/UnAuthorized";
 import { Profile } from "./components/Profile";
 
 import AchievementPopup from "./components/AchievementPopup";
-import AchievementProvider from "./context/AchievementProvider.jsx";
-import useAchievement from "./hooks/useAchievement.js";
+import AchievementProvider from "./context/AchievementProvider";
+import useAchievement from "./hooks/useAchievement";
 
-import { AuthProvider } from "./context/AuthProvider.jsx";
+import { AuthProvider } from "./context/AuthProvider";
 
-import CoursesPage from "./components/CoursesPage.jsx";
+import CoursesPage from "./components/CoursesPage";
 
 // Student pages
-import StudentDashboard from "./pages/StudentDashboard.jsx";
-import StudentCourses from "./pages/StudentCourses.jsx";
-import CourseDetails from "./pages/CourseDetails.jsx";
-import LessonDetails from "./pages/LessonDetails.jsx";
+import StudentDashboard from "./pages/StudentDashboard";
+import StudentCourses from "./pages/StudentCourses";
+import CourseDetails from "./pages/CourseDetails";
+import LessonDetails from "./pages/LessonDetails";
+import Achievements from "./pages/Achievements";
 
 // Teacher pages
-import TeacherDashboard from "./pages/TeacherDashboard.jsx";
-import CreateLesson from "./pages/CreateLesson.jsx";
-import CreateCourse from "./pages/CreateCourse.jsx";
-import TeacherCourses from "./pages/TeacherCourses.jsx";
-import TeacherCourseDetails from "./pages/TeacherCourseDetails.jsx";
-import EditCourse from "./pages/EditCourse.jsx";
-import TeacherLessonDetails from "./pages/TeacherLessonDetails.jsx";
-import EditLesson from "./pages/EditLesson.jsx";
+import TeacherDashboard from "./pages/TeacherDashboard";
+import CreateLesson from "./pages/CreateLesson";
+import CreateCourse from "./pages/CreateCourse";
+import TeacherCourses from "./pages/TeacherCourses";
+import TeacherCourseDetails from "./pages/TeacherCourseDetails";
+import EditCourse from "./pages/EditCourse";
+import TeacherLessonDetails from "./pages/TeacherLessonDetails";
+import EditLesson from "./pages/EditLesson";
 
 // Admin pages
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminUsers from "./pages/admin/AdminUsers.jsx";
-import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage.jsx";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage";
 import AdminSkills from "./pages/admin/AdminSkills";
 import AdminActiveUsers from "./pages/admin/AdminActiveUsers";
 
@@ -67,12 +68,11 @@ function AppContent() {
           />
 
           <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/unauthorized" element={<UnAuthorized />} />
-
             <Route element={<PersistLogin />}>
+              <Route path="/" element={<Landing />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/unauthorized" element={<UnAuthorized />} />
               <Route element={<RequireOtpVerification />}>
                 <Route path="/verify-otp" element={<Otp />} />
               </Route>
@@ -80,6 +80,7 @@ function AppContent() {
               <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />}>
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/courses/all" element={<CoursesPage />} />
+                <Route path="/achievements" element={<Achievements />} />
               </Route>
 
               <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
@@ -122,9 +123,6 @@ function AppContent() {
                   element={<AdminActiveUsers />}
                 />
                 <Route path="/admin/skills" element={<AdminSkills />} />
-              </Route>
-              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
-                <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
               </Route>
             </Route>
 

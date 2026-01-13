@@ -1,6 +1,11 @@
 // api/shortTestService.js
 import API from "./API";
 
+const handleApiError = (err, operation) => {
+  console.error(`Error ${operation}:`, err);
+  throw err;
+};
+
 // TEACHER ENDPOINTS
 
 export async function getAllTests() {
@@ -8,8 +13,7 @@ export async function getAllTests() {
     const res = await API.get("/tests");
     return res.data;
   } catch (err) {
-    console.error("Error fetching all tests:", err);
-    throw err;
+    handleApiError(err, "fetching all tests");
   }
 }
 
@@ -18,8 +22,7 @@ export async function getMyTests() {
     const res = await API.get("/tests/my-tests");
     return res.data;
   } catch (err) {
-    console.error("Error fetching my tests:", err);
-    throw err;
+    handleApiError(err, "fetching my tests");
   }
 }
 
@@ -28,8 +31,7 @@ export async function createTest(testData) {
     const res = await API.post("/tests", testData);
     return res.data;
   } catch (err) {
-    console.error("Error creating test:", err);
-    throw err;
+    handleApiError(err, "creating test");
   }
 }
 
@@ -38,8 +40,7 @@ export async function updateTest(testId, testData) {
     const res = await API.put(`/tests/${testId}`, testData);
     return res.data;
   } catch (err) {
-    console.error("Error updating test:", err);
-    throw err;
+    handleApiError(err, "updating test");
   }
 }
 
@@ -48,8 +49,7 @@ export async function deleteTest(testId) {
     const res = await API.delete(`/tests/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error deleting test:", err);
-    throw err;
+    handleApiError(err, "deleting test");
   }
 }
 
@@ -58,8 +58,7 @@ export async function publishTest(testId) {
     const res = await API.put(`/tests/publish/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error publishing test:", err);
-    throw err;
+    handleApiError(err, "publishing test");
   }
 }
 
@@ -68,8 +67,7 @@ export async function unpublishTest(testId) {
     const res = await API.put(`/tests/unpublish/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error unpublishing test:", err);
-    throw err;
+    handleApiError(err, "unpublishing test");
   }
 }
 
@@ -78,8 +76,7 @@ export async function getTestQuestionsForTeacher(testId) {
     const res = await API.get(`/tests/questions/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error fetching test questions:", err);
-    throw err;
+    handleApiError(err, "fetching test questions");
   }
 }
 
@@ -88,8 +85,7 @@ export async function addQuestionsToTest(testId, questionIds) {
     const res = await API.post(`/tests/questions/${testId}`, questionIds);
     return res.data;
   } catch (err) {
-    console.error("Error adding questions to test:", err);
-    throw err;
+    handleApiError(err, "adding questions to test");
   }
 }
 
@@ -98,8 +94,7 @@ export async function removeQuestionFromTest(testId, questionId) {
     const res = await API.delete(`/tests/${testId}/questions/${questionId}`);
     return res.data;
   } catch (err) {
-    console.error("Error removing question from test:", err);
-    throw err;
+    handleApiError(err, "removing question from test");
   }
 }
 
@@ -108,8 +103,7 @@ export async function getTestAttempts(testId) {
     const res = await API.get(`/tests/attempts/by-test/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error fetching test attempts:", err);
-    throw err;
+    handleApiError(err, "fetching test attempts");
   }
 }
 
@@ -118,8 +112,7 @@ export async function getMyQuestions() {
     const res = await API.get("/questions/my-questions");
     return res.data;
   } catch (err) {
-    console.error("Error fetching my questions:", err);
-    throw err;
+    handleApiError(err, "fetching my questions");
   }
 }
 
@@ -128,8 +121,7 @@ export async function createQuestion(questionData) {
     const res = await API.post("/questions", questionData);
     return res.data;
   } catch (err) {
-    console.error("Error creating question:", err);
-    throw err;
+    handleApiError(err, "creating question");
   }
 }
 
@@ -138,8 +130,7 @@ export async function updateQuestion(questionId, questionData) {
     const res = await API.put(`/questions/${questionId}`, questionData);
     return res.data;
   } catch (err) {
-    console.error("Error updating question:", err);
-    throw err;
+    handleApiError(err, "updating question");
   }
 }
 
@@ -148,8 +139,7 @@ export async function deleteQuestion(questionId) {
     const res = await API.delete(`/questions/${questionId}`);
     return res.data;
   } catch (err) {
-    console.error("Error deleting question:", err);
-    throw err;
+    handleApiError(err, "deleting question");
   }
 }
 
@@ -160,8 +150,7 @@ export async function getAvailableTests() {
     const res = await API.get("/tests/available");
     return res.data;
   } catch (err) {
-    console.error("Error fetching available tests:", err);
-    throw err;
+    handleApiError(err, "fetching available tests");
   }
 }
 
@@ -170,8 +159,7 @@ export async function getTestDetails(testId) {
     const res = await API.get(`/tests/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error fetching test details:", err);
-    throw err;
+    handleApiError(err, "fetching test details");
   }
 }
 
@@ -180,8 +168,7 @@ export async function getTestQuestions(testId) {
     const res = await API.get(`/tests/current-test/questions/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error fetching test questions:", err);
-    throw err;
+    handleApiError(err, "fetching test questions");
   }
 }
 
@@ -190,20 +177,18 @@ export async function startTestAttempt(testId) {
     const res = await API.post(`/tests/start/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error starting test attempt:", err);
-    throw err;
+    handleApiError(err, "starting test attempt");
   }
 }
 
 export async function submitTestAttempt(testId, attemptId, answers) {
   try {
     const res = await API.put(`/tests/${testId}/submit/${attemptId}`, {
-      answers: answers
+      answers
     });
     return res.data;
   } catch (err) {
-    console.error("Error submitting test attempt:", err);
-    throw err;
+    handleApiError(err, "submitting test attempt");
   }
 }
 
@@ -212,8 +197,7 @@ export async function getTestAttempt(testId, attemptId) {
     const res = await API.get(`/tests/${testId}/attempts/${attemptId}`);
     return res.data;
   } catch (err) {
-    console.error("Error fetching test attempt:", err);
-    throw err;
+    handleApiError(err, "fetching test attempt");
   }
 }
 
@@ -222,8 +206,7 @@ export async function getRemainingAttempts(testId) {
     const res = await API.get(`/tests/attempts/remaining/${testId}`);
     return res.data;
   } catch (err) {
-    console.error("Error fetching remaining attempts:", err);
-    throw err;
+    handleApiError(err, "fetching remaining attempts");
   }
 }
 
@@ -232,7 +215,6 @@ export async function cancelTestAttempt(testId, attemptId) {
     const res = await API.delete(`/tests/${testId}/attempts/${attemptId}`);
     return res.data;
   } catch (err) {
-    console.error("Error cancelling test attempt:", err);
-    throw err;
+    handleApiError(err, "cancelling test attempt");
   }
 }
