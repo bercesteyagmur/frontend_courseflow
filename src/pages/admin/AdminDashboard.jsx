@@ -1,6 +1,7 @@
 import AdminSidebar from "../../components/admin/AdminSidebar.jsx";
 import AdminCards from "../../components/admin/AdminCards.jsx";
 import AdminActivityLog from "../../components/admin/AdminActivityLog.jsx";
+import ActiveUsersCard from "../../components/admin/ActiveUsersCard.jsx";
 
 export default function AdminDashboard() {
 
@@ -11,11 +12,10 @@ export default function AdminDashboard() {
   { text: "Feedback #42 marked as reviewed", time: "30 min ago", type: "feedback" },
 ];
 
- 
-
-  const activeChart = [
-    { value: 40 }, { value: 50 }, { value: 55 }, { value: 61 }
-  ];
+  // Unused vars
+  // const activeChart = [
+  //   { value: 40 }, { value: 50 }, { value: 55 }, { value: 61 }
+  // ];
 
 
   return (
@@ -53,12 +53,8 @@ export default function AdminDashboard() {
                   
                 />
 
-                <AdminCards
-                  title="Active Students (Last 7 Days)"
-                  value={61}
-                  preview={<p>Most active: Michael K.</p>}
-                  chartData={activeChart}
-                />
+                {/* Active users card */}
+                <ActiveUsersCard />
 
 
               </div>
