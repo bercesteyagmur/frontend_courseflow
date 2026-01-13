@@ -56,7 +56,7 @@ const EditCourse = () => {
   const handleUpdate = async ({
     courseName,
     courseDescription,
-    selectedSkillId,
+    selectedSkillIds,
     isPublic,
     mockContent,
   }) => {
@@ -75,7 +75,7 @@ const EditCourse = () => {
       ownerId,
       courseName,
       courseDescription,
-      skills: [{ skillId: selectedSkillId }],
+      skills: selectedSkillIds.map((id) => ({ skillId: id })),
       isPublic,
       mockContent,
     };

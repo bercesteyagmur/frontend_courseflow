@@ -68,6 +68,8 @@ export async function getStudentDashboardData(accessToken) {
     };
   });
 
+  const leaderboard = await safeGet("/leaderboard", []);
+
   return {
     user: { firstName, email },
     stats: {
@@ -81,7 +83,7 @@ export async function getStudentDashboardData(accessToken) {
     weeklyGoalPercent,
     continueLearning: [],
     achievements,
-    leaderboard: [],
+    leaderboard,
   };
 }
 

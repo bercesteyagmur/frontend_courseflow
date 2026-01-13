@@ -1,7 +1,8 @@
 import React from "react";
 
-export default function LeaderboardMini({ items = [], limit = 5 }) {
+export default function LeaderboardMini({ items = [], limit = 20 }) {
   const list = items.slice(0, limit);
+
   return (
     <div className="leader-mini">
       <div className="leader-head">
@@ -9,9 +10,11 @@ export default function LeaderboardMini({ items = [], limit = 5 }) {
       </div>
       <ul className="leader-list">
         {list.map((it) => (
-          <li key={it.rank} className="leader-item">
-            <span className="leader-rank">#{it.rank}</span>
-            <span className="leader-name">{it.name}</span>
+          <li key={it.position} className="leader-item">
+            <span className="leader-rank">#{it.position}</span>
+            <span className="leader-name">
+              {it.firstName} {it.lastName}
+            </span>
             <span className="leader-points">{it.points} pts</span>
           </li>
         ))}
