@@ -77,7 +77,7 @@ function AppContent() {
                 <Route path="/verify-otp" element={<Otp />} />
               </Route>
 
-              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />}>
+              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT", "ROLE_ADMIN"]} />}>
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/courses/all" element={<CoursesPage />} />
                 <Route path="/achievements" element={<Achievements />} />
@@ -94,7 +94,7 @@ function AppContent() {
                 />
               </Route>
 
-              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
+              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_ADMIN"]} />}>
                 <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
                 <Route path="/teacher/lessons/new" element={<CreateLesson />} />
                 <Route path="/teacher/course/new" element={<CreateCourse />} />
