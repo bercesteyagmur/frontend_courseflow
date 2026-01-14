@@ -14,6 +14,7 @@ export default function CreateSkillModal({
   const [skillName, setSkillName] = useState("");
   const [skillDescription, setSkillDescription] = useState("");
   const [parentSkillId, setParentSkillId] = useState(null);
+  const [prerequisiteIds, setPrerequisiteIds] = useState([]);
   const [availableSkills, setAvailableSkills] = useState([]);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -39,6 +40,7 @@ export default function CreateSkillModal({
     setSkillName("");
     setSkillDescription("");
     setParentSkillId(null);
+    setPrerequisiteIds([]);
     setError(null);
     onClose();
   };
@@ -62,6 +64,7 @@ export default function CreateSkillModal({
         skillName: skillName.trim(),
         skillDescription: skillDescription.trim(),
         parentSkillId: parentSkillId || null,
+        prerequisiteIds: prerequisiteIds.length > 0 ? prerequisiteIds : null,
       };
 
       await axiosPrivate.post("/skills/create", payload);
@@ -75,6 +78,14 @@ export default function CreateSkillModal({
     } finally {
       setSaving(false);
     }
+  };
+
+  const togglePrerequisite = (skillId) => {
+    setPrerequisiteIds((prev) =>
+      prev.includes(skillId)
+        ? prev.filter((id) => id !== skillId)
+        : [...prev, skillId]
+    );
   };
 
   return (
@@ -125,6 +136,30 @@ export default function CreateSkillModal({
                 </option>
               ))}
             </Form.Select>
+          </Form.Group>
+
+          <Form.Group className="mb-3">
+            <Form.Label>Prerequisites (Optional)</Form.Label>
+            <div style={{ maxHeight: "200px", overflowY: "auto", border: "1px solid #dee2e6", borderRadius: "4px", padding: "8px" }}>
+              {availableSkills
+                .map((skill) => (
+                  <Form.Check
+                    key={skill.skillId}
+                    type="checkbox"
+                    id={`prereq-${skill.skillId}`}
+                    label={skill.skillName}
+                    checked={prerequisiteIds.includes(skill.skillId)}
+                    onChange={() => togglePrerequisite(skill.skillId)}
+                    disabled={saving}
+                  />
+                ))}
+              {availableSkills.length === 0 && (
+                <div className="text-muted small">No skills available</div>
+              )}
+            </div>
+            <Form.Text className="text-muted">
+              Select skills that must be acquired before this one
+            </Form.Text>
           </Form.Group>
         </Form>
       </Modal.Body>

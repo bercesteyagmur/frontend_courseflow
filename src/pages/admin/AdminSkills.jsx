@@ -1,12 +1,27 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 import CreateSkillModal from "../../components/admin/CreateSkillModal";
+import EditSkillModal from "../../components/admin/EditSkillModal";
 
 export default function AdminSkills() {
   const axiosPrivate = useAxiosPrivate();
   const [skills, setSkills] = useState([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingSkill, setEditingSkill] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // Create a lookup map for skill names by ID
+  const skillNameById = useMemo(() => {
+    const map = {};
+    skills.forEach((skill) => {
+      map[skill.skillId] = skill.skillName;
+    });
+    return map;
+  }, [skills]);
+
+  // Helper to get skill name by ID
+  const getSkillName = (id) => skillNameById[id] || `Unknown (${id})`;
 
   const loadSkills = async () => {
     setLoading(true);
@@ -33,6 +48,16 @@ export default function AdminSkills() {
     } catch (err) {
       console.error("Failed to delete skill:", err);
     }
+  };
+
+  const handleEdit = (skill) => {
+    setEditingSkill(skill);
+    setShowEditModal(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+    setEditingSkill(null);
   };
 
   useEffect(() => {
@@ -63,6 +88,7 @@ export default function AdminSkills() {
                 <th>Name</th>
                 <th>Description</th>
                 <th>Parent Skill</th>
+                <th>Prerequisites</th>
                 <th className="text-end">Actions</th>
               </tr>
             </thead>
@@ -71,8 +97,23 @@ export default function AdminSkills() {
                 <tr key={skill.skillId}>
                   <td>{skill.skillName}</td>
                   <td>{skill.skillDescription}</td>
-                  <td>{skill.parentSkillId ? `ID: ${skill.parentSkillId}` : "—"}</td>
+                  <td>
+                    {skill.parentSkillId
+                      ? getSkillName(skill.parentSkillId)
+                      : "—"}
+                  </td>
+                  <td>
+                    {skill.prerequisiteIds && skill.prerequisiteIds.length > 0
+                      ? skill.prerequisiteIds.map(getSkillName).join(", ")
+                      : "—"}
+                  </td>
                   <td className="text-end">
+                    <button
+                      className="btn btn-sm btn-outline-primary me-2"
+                      onClick={() => handleEdit(skill)}
+                    >
+                      Edit
+                    </button>
                     <button
                       className="btn btn-sm btn-outline-danger"
                       onClick={() => handleDelete(skill.skillId)}
@@ -94,6 +135,16 @@ export default function AdminSkills() {
           setShowCreateModal(false);
           loadSkills();
         }}
+      />
+
+      <EditSkillModal
+        isOpen={showEditModal}
+        onClose={handleCloseEditModal}
+        onSkillUpdated={() => {
+          handleCloseEditModal();
+          loadSkills();
+        }}
+        skill={editingSkill}
       />
     </div>
   );
