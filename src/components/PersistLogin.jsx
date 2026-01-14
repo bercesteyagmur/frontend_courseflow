@@ -8,7 +8,7 @@ import { setAccessToken } from "../api/API";
 const PersistLogin = () => {
     const [isLoading, setIsLoading] = useState(true);
     const refresh = useRefreshToken();
-    const { auth } = useAuth();
+    const { auth, persist } = useAuth();
     const hasChecked = useRef(false);
 
 
@@ -31,22 +31,24 @@ const PersistLogin = () => {
                 await refresh();
             }
             catch (err) {
-                console.error(err);
+                console.error("Refresh token failed:", err);
             }
             finally {
                 setIsLoading(false);
             }
         }
 
-        // Always try to refresh if no access token
-        // If refresh token exists (in cookie), user stays logged in
-        // If no refresh token, will fail and user must login
-        if (!auth?.accessToken) {
+        // Only try to refresh if persist is true OR if we already have a token
+        if (!auth?.accessToken && persist) {
             verifyRefreshToken();
+        } else if (!auth?.accessToken && !persist) {
+            // No token and no persist - just stop loading
+            setIsLoading(false);
         } else {
+            // Already have a token
             setIsLoading(false);
         }
-    }, [auth?.accessToken, refresh])
+    }, []);  // Empty dependency array - only run on mount
 
     return (
         <>
