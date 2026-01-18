@@ -8,6 +8,8 @@ import Landing from "./pages/Landing";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
+import SkillGraphPage from "./components/skill-graph/SkillGraphPage";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -59,12 +61,12 @@ function AppContent() {
       <div className="app-layout">
         <Header />
         <main className="app-content">
-        <ToastContainer position="top-right" />
+          <ToastContainer position="top-right" />
 
           <AchievementPopup
-              achievement={achievement}
-              show={showPopup}
-              onClose={closePopup}
+            achievement={achievement}
+            show={showPopup}
+            onClose={closePopup}
           />
 
           <Routes>
@@ -77,29 +79,56 @@ function AppContent() {
                 <Route path="/verify-otp" element={<Otp />} />
               </Route>
 
-              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]} />}>
+              <Route
+                element={
+                  <RequiredAuth
+                    allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]}
+                  />
+                }
+              >
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/courses/all" element={<CoursesPage />} />
                 <Route path="/achievements" element={<Achievements />} />
               </Route>
 
               <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
-                <Route path="/dashboard/student" element={<StudentDashboard />} />
-                <Route path="/student/courses" element={<StudentCourses mode="all" />} />
-                <Route path="/student/my-courses" element={<StudentCourses mode="enrolled" />} />
-                <Route path="/student/courses/:courseId" element={<CourseDetails />} />
                 <Route
-                    path="/student/courses/:courseId/lessons/:lessonId"
-                    element={<LessonDetails />}
+                  path="/dashboard/student"
+                  element={<StudentDashboard />}
+                />
+                <Route
+                  path="/student/courses"
+                  element={<StudentCourses mode="all" />}
+                />
+                <Route
+                  path="/student/my-courses"
+                  element={<StudentCourses mode="enrolled" />}
+                />
+                <Route
+                  path="/student/courses/:courseId"
+                  element={<CourseDetails />}
+                />
+                <Route
+                  path="/student/courses/:courseId/lessons/:lessonId"
+                  element={<LessonDetails />}
                 />
               </Route>
 
               <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER"]} />}>
-                <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
+                <Route
+                  path="/dashboard/teacher"
+                  element={<TeacherDashboard />}
+                />
                 <Route path="/teacher/lessons/new" element={<CreateLesson />} />
                 <Route path="/teacher/course/new" element={<CreateCourse />} />
-                <Route path="/teacher/my-courses" element={<TeacherCourses />} />
-                <Route path="/teacher/courses/:courseId" element={<TeacherCourseDetails />} />
+                <Route
+                  path="/teacher/my-courses"
+                  element={<TeacherCourses />}
+                />
+                <Route
+                  path="/teacher/courses/:courseId"
+                  element={<TeacherCourseDetails />}
+                />
                 <Route
                   path="/teacher/courses/:courseId/lessons/:lessonId"
                   element={<TeacherLessonDetails />}
@@ -108,7 +137,20 @@ function AppContent() {
                   path="/teacher/courses/:courseId/lessons/:lessonId/edit"
                   element={<EditLesson />}
                 />
-                <Route path="/teacher/courses/:courseId/edit" element={<EditCourse />} />
+                <Route
+                  path="/teacher/courses/:courseId/edit"
+                  element={<EditCourse />}
+                />
+              </Route>
+
+              <Route
+                element={
+                  <RequiredAuth
+                    allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]}
+                  />
+                }
+              >
+                <Route path="/skills/graph" element={<SkillGraphPage />} />
               </Route>
 
               <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
@@ -125,12 +167,11 @@ function AppContent() {
                 <Route path="/admin/skills" element={<AdminSkills />} />
               </Route>
             </Route>
-
           </Routes>
         </main>
-      <Footer />
-    </div>
-  </BrowserRouter>
+        <Footer />
+      </div>
+    </BrowserRouter>
   );
 }
 
