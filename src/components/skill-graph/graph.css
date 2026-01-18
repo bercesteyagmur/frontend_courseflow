@@ -1,8 +1,3 @@
-/* =========================================================
-   SKILL NODE
-   ========================================================= */
-
-/* Base skill cards */
 .skill-node {
   letter-spacing: 0.1em;
   padding: 18px 20px;
@@ -17,40 +12,23 @@
   font-weight: 600;
   min-width: 190px;
 
-  box-shadow:
-    0 8px 18px rgba(79, 70, 229, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-
-  transition:
-    transform 0.22s ease,
-    box-shadow 0.22s ease,
-    opacity 0.2s ease;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
 }
 
 
-/* Main selected skill (hero state) */
+/* selected skill */
 .skill-node.selected {
   transform: scale(1.20);
   box-shadow:  0 18px 38px rgba(151, 58, 58, 0.35);
 }
 
-/* Skills that belong to active path */
-.skill-node.in-path {
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #eef2ff 100%
-  );
-  color: #111827;
-  box-shadow:
-    0 10px 22px rgba(99, 102, 241, 0.18);
+
+
+/* Learned skill */
+.skill-node.learned {
+  background: #91f81c;
 }
 
-/* Learned skill indicator */
-.skill-node.learned {
-  outline: 2px solid rgba(34, 197, 94, 0.8);
-  outline-offset: 2px;
-}
 
 /* SKILL  */
 
@@ -63,14 +41,14 @@
 
 /* base course card */
 .course-node {
-  padding: 15px 16px;
+  padding: 16px 17px;
   text-align: center;
   border-radius: 14px;
 
-  background: #336546;
+  background: #739ed5;
 
   color: #ffffff;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 
   box-shadow: 0 6px 14px rgba(34, 197, 94, 0.25);
