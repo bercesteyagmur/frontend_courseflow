@@ -1,5 +1,5 @@
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 
 import { Login } from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -57,115 +57,99 @@ import TeacherCourseManagement from "./pages/TeacherCourseManagementPage.jsx";
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
 
+  // Layouts
+  const UserLayout = () => {
+    return (
+      <>
+        <Header />
+        <Outlet />
+        <Footer />
+      </>
+    );
+  };
+
+  const AdminLayout = () => {
+    return (
+      <div className="admin-layout">
+        <Header/>
+        <Outlet />
+      </div>
+    );
+  };
+//
   return (
     <BrowserRouter>
-      <div className="app-layout">
-        <Header />
-        <main className="app-content">
-          <ToastContainer position="top-right" />
+      <ToastContainer position="top-right" />
+      <AchievementPopup
+        achievement={achievement}
+        show={showPopup}
+        onClose={closePopup}
+      />
 
-          <AchievementPopup
-            achievement={achievement}
-            show={showPopup}
-            onClose={closePopup}
-          />
+      <Routes>
+        {/* Public Routes */}
+        <Route element={<PersistLogin />}>
+          <Route element={<UserLayout />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/unauthorized" element={<UnAuthorized />} />
+          </Route>
 
-          <Routes>
-            <Route element={<PersistLogin />}>
-              <Route path="/" element={<Landing />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/unauthorized" element={<UnAuthorized />} />
-              <Route element={<RequireOtpVerification />}>
-                <Route path="/verify-otp" element={<Otp />} />
-              </Route>
-
-              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT", "ROLE_ADMIN"]} />}>
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/courses/all" element={<CoursesPage />} />
-                <Route path="/achievements" element={<Achievements />} />
-              </Route>
-
-              <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
-                <Route
-                  path="/dashboard/student"
-                  element={<StudentDashboard />}
-                />
-                <Route
-                  path="/student/courses"
-                  element={<StudentCourses mode="all" />}
-                />
-                <Route
-                  path="/student/my-courses"
-                  element={<StudentCourses mode="enrolled" />}
-                />
-                <Route
-                  path="/student/courses/:courseId"
-                  element={<CourseDetails />}
-                />
-                <Route
-                  path="/student/courses/:courseId/lessons/:lessonId"
-                  element={<LessonDetails />}
-                />
-              </Route>
-                
-              <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_ADMIN"]} />}>
-                <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
-                <Route path="/teacher/lessons/new" element={<CreateLesson />} />
-                <Route path="/teacher/course/new" element={<CreateCourse />} />
-                <Route
-                  path="/teacher/my-courses"
-                  element={<TeacherCourses />}
-                />
-                <Route
-                  path="/teacher/courses/:courseId"
-                  element={<TeacherCourseDetails />}
-                />
-                <Route
-                  path="/teacher/courses/:courseId/lessons/:lessonId"
-                  element={<TeacherLessonDetails />}
-                />
-                <Route
-                  path="/teacher/courses/:courseId/lessons/:lessonId/edit"
-                  element={<EditLesson />}
-                />
-                <Route
-                  path="/teacher/courses/:courseId/edit"
-                  element={<EditCourse />}
-                />
-                <Route path="/teacher/courses/management" element={<TeacherCourseManagement/>}/>
-              </Route>
-
-              <Route
-                element={
-                  <RequiredAuth
-                    allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]}
-                  />
-                }
-              >
-                <Route path="/skills/graph" element={<SkillGraphPage />} />
-            <Route path="/teacher/courses/management" element={<TeacherCourseManagement/>}/>
-              </Route>
-
-              <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
-                <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                <Route
-                  path="/admin/course-moderation"
-                  element={<AdminCourseModerationPage />}
-                />
-
-                <Route path="/admin/users" element={<AdminUsers />} />
-                <Route
-                  path="/admin/active-users"
-                  element={<AdminActiveUsers />}
-                />
-                <Route path="/admin/skills" element={<AdminSkills />} />
-              </Route>
+          <Route element={<RequireOtpVerification />}>
+            <Route element={<UserLayout />}>
+              <Route path="/verify-otp" element={<Otp />} />
             </Route>
-          </Routes>
-        </main>
-        <Footer />
-      </div>
+          </Route>
+
+          {/* Authenticated Routes */}
+          <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT", "ROLE_TEACHER", "ROLE_ADMIN"]} />}>
+            <Route element={<UserLayout />}>
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/courses/all" element={<CoursesPage />} />
+              <Route path="/achievements" element={<Achievements />} />
+              <Route path="/skills/graph" element={<SkillGraphPage/>}/>
+            </Route>
+          </Route>
+
+          {/* Student Routes */}
+          <Route element={<RequiredAuth allowedRoles={["ROLE_STUDENT"]} />}>
+            <Route element={<UserLayout />}>
+              <Route path="/dashboard/student" element={<StudentDashboard />} />
+              <Route path="/student/courses" element={<StudentCourses mode="all" />} />
+              <Route path="/student/my-courses" element={<StudentCourses mode="enrolled" />} />
+              <Route path="/student/courses/:courseId" element={<CourseDetails />} />
+              <Route path="/student/courses/:courseId/lessons/:lessonId" element={<LessonDetails />} />
+            </Route>
+          </Route>
+
+          {/* Teacher Routes */}
+          <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_ADMIN"]} />}>
+            <Route element={<UserLayout />}>
+              <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
+              <Route path="/teacher/lessons/new" element={<CreateLesson />} />
+              <Route path="/teacher/course/new" element={<CreateCourse />} />
+              <Route path="/teacher/my-courses" element={<TeacherCourses />} />
+              <Route path="/teacher/courses/:courseId" element={<TeacherCourseDetails />} />
+              <Route path="/teacher/courses/:courseId/lessons/:lessonId" element={<TeacherLessonDetails />} />
+              <Route path="/teacher/courses/:courseId/lessons/:lessonId/edit" element={<EditLesson />} />
+              <Route path="/teacher/courses/:courseId/edit" element={<EditCourse />} />
+              <Route path="/teacher/courses/management" element={<TeacherCourseManagement />} />
+            </Route>
+          </Route>
+
+          {/* Admin Routes */}
+          <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/course-moderation" element={<AdminCourseModerationPage />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/active-users" element={<AdminActiveUsers />} />
+              <Route path="/admin/skills" element={<AdminSkills />} />
+            </Route>
+          </Route>
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }
