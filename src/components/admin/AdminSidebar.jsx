@@ -33,6 +33,22 @@ export default function AdminSidebar() {
         Manage Courses
       </NavLink>
 
+      {/* manage skills page */}
+      <NavLink 
+        to="/admin/skills" 
+        className="list-group-item list-group-item-action"
+      >
+        Manage Skills
+      </NavLink>
+
+      <NavLink
+        to="/admin/active-users"
+        className="list-group-item list-group-item-action"
+      >
+        Active Users
+      </NavLink>
+
+
       {/* reports page with a red badge for new reports */}
       <NavLink
         to="/admin/course-moderation"
@@ -58,6 +74,9 @@ export default function AdminSidebar() {
           </span>
         )}
       </NavLink>
+
+      
+
 
     </div>
   );

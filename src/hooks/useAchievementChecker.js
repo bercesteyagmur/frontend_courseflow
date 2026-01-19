@@ -59,14 +59,11 @@ export const useAchievementChecker = () => {
     }
 
     const initAndCheckAchievements = async () => {
-      console.log("Checking for achievements after auth change...");
       try {
         const userId = getUserIdFromToken(auth.accessToken);
-        console.log("User ID:", userId);
         if (!userId) return;
 
         const achievements = await getUserAchievements(userId);
-        console.log("Fetched achievements:", achievements);
         if (!achievements || achievements.length === 0) return;
 
         // Mark existing achievements as seen first
@@ -94,11 +91,9 @@ export const useAchievementChecker = () => {
             const notSeenBefore = !seenIds.current.has(achievement.id);
 
             if (isRecentlyEarned && notSeenBefore) {
-              console.log("🎉 Found recently earned achievement:", achievement);
               seenIds.current.add(achievement.id);
               setNewAchievement(achievement);
               setShowPopup(true);
-              console.log("Setting showPopup to true");
               break;
             }
           }
@@ -116,15 +111,10 @@ export const useAchievementChecker = () => {
     return () => clearTimeout(timer);
   }, [auth?.accessToken]);
 
-  const closePopup = () => {
-    setShowPopup(false);
-  };
-
   return {
     achievement: newAchievement,
     showPopup,
-    closePopup,
+    setShowPopup,
     checkNow: checkForNewAchievements,
   };
 };
-

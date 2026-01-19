@@ -1,0 +1,103 @@
+/* Test Modal Styles */
+.test-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.test-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 2101;
+}
+
+.test-modal-content {
+  position: relative;
+  z-index: 2102;
+  width: 100%;
+  max-width: 48rem;
+  max-height: 90vh;
+  background-color: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  overflow-y: auto;
+}
+
+.test-modal-body {
+  padding: 1.5rem;
+}
+
+.test-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.test-modal-close-btn {
+  border: none;
+  background: none;
+  text-decoration: none;
+  padding: 0;
+}
+
+.test-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Question List Styles */
+.test-question-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.test-question-item {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 1rem !important;
+}
+
+.test-question-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.test-question-badges {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.test-question-remove-btn {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+/* Question Selector Styles */
+.test-question-selector {
+  margin-bottom: 1rem;
+}
+
+.test-question-select {
+  margin-top: 0.5rem;
+}
+
+.test-question-hint {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+}

@@ -76,9 +76,7 @@ let content;
 
  return (
     <div className="container-fluid mt-4">
-      <h1 className="mb-4" style={{ fontWeight: 600, color: "#4b0a65" }}>
-        Manage Users
-      </h1>
+     
 
       <div className="row">
         <div className="col-md-3 mb-4">

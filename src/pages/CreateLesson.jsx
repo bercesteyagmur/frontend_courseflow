@@ -1,5 +1,5 @@
 ﻿// src/pages/CreateLesson.jsx
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 import useAuth from "../hooks/useAuth";
 import { getUserIdFromToken } from "../api/Jwt";
@@ -77,9 +77,8 @@ export default function CreateLesson() {
                 lessonContent: JSON.stringify(contents),
             };
 
-            const response = await axiosPrivate.post("courses/create/lesson", payload);
+            await axiosPrivate.post("courses/create/lesson", payload);
 
-            console.log("Lesson created, id:", response.data);
             navigate("/dashboard/teacher");
 
         } catch (err) {

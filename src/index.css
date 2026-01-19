@@ -68,35 +68,14 @@
   text-transform: uppercase;
 }
 
-/* Type badges */
-.badge.harassment {
-  background-color: #807f7f;
-
-}
-
-.badge.falseInfo {
-  background-color: #807f7f;
-
-}
-
-.badge.spam {
-  background-color: #807f7f;
-
-}
-
-.badge.inappropriate {
-  background-color: #807f7f;
-
-}
-
-.badge.copyright {
-  background-color: #807f7f;
-
-}
-
+/* Type badges - all use same color */
+.badge.harassment,
+.badge.falseInfo,
+.badge.spam,
+.badge.inappropriate,
+.badge.copyright,
 .badge.other {
   background-color: #807f7f;
-
 }
 
 /* Severity badges */
@@ -358,25 +337,6 @@
   font-weight: 700;
 }
 
-.statCard.total div:last-child {
- 
-}
-
-.statCard.pending div:last-child {
-
-}
-
-.statCard.underReview div:last-child {
-
-}
-
-.statCard.resolved div:last-child {
- 
-}
-
-.statCard.critical div:last-child {
-  
-}
 
 .tableContainer {
   max-width: 1280px;
@@ -524,7 +484,12 @@
   background-color: #e5e7eb;
 }
 
+body {
+  background: var(--color-background);
+  margin: 0;
+  padding: 0;
+}
 
-
-
-
+html {
+  background: var(--color-background);
+}

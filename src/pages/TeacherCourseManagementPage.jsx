@@ -84,12 +84,6 @@ const TeacherCourseManagement = () => {
           <h2>My Courses Management</h2>
           <p className="text-muted">View your courses and moderation status</p>
         </div>
-        <Button
-          variant="primary"
-          onClick={() => navigate("/teacher/course/new")}
-        >
-          Create New Course
-        </Button>
       </div>
 
       {/* Summary Stats */}
@@ -177,7 +171,7 @@ const TeacherCourseManagement = () => {
                       variant="outline-primary"
                       size="sm"
                       onClick={() =>
-                        navigate(`/teacher/course/${course.courseId}`)
+                        navigate(`/teacher/courses/${course.courseId}/edit`)
                       }
                     >
                       Edit Course

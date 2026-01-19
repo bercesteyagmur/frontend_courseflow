@@ -1,5 +1,5 @@
 import useAuth from "./useAuth";
-import { axiosPublic } from "../api/API";
+import { axiosPublic, setAccessToken } from "../api/API";
 import {
   getRolesFromToken,
   getAccountVerifiedFromToken,
@@ -17,6 +17,7 @@ const useRefreshToken = () => {
     );
 
     const newAccessToken = response?.data;
+    setAccessToken(newAccessToken);
 
     setAuth((prev) => {
       return {

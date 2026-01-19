@@ -31,7 +31,7 @@ export const Login = () => {
       let target = null;
       if (roles.includes("ROLE_TEACHER")) target = "/dashboard/teacher";
       else if (roles.includes("ROLE_STUDENT")) target = "/dashboard/student";
-      else if (roles.includes("ROLE_ADMIN")) target = "/"; // TODO: add admin page later
+      else if (roles.includes("ROLE_ADMIN")) target = "/admin/dashboard"; // TODO: add admin page later
  
       if (res?.status === 200 && target) {
         toast.success("Logged in successfully");
@@ -100,7 +100,7 @@ export const Login = () => {
  
             <button
               type="submit"
-              className="btn btn-success w-100"
+              className="btn btn-primary w-100"
               disabled={loading}
             >
               {loading ? "Signing in..." : "Sign in"}

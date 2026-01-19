@@ -98,7 +98,7 @@ export default function Signup() {
               </div>
             </div>
 
-            <button className="btn btn-success w-100 mt-4" type="submit" disabled={loading}>
+            <button className="btn btn-primary w-100 mt-4" type="submit" disabled={loading}>
               {loading ? "Creating..." : "Create Account"}
             </button>
           </form>

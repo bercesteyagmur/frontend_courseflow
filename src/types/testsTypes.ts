@@ -1,4 +1,5 @@
 // types/testsTypes.ts
+import React from "react";
 
 // Shared Types
 export type TestStatus = "IN_PROGRESS" | "PASSED" | "FAILED" | "EXPIRED";
@@ -20,6 +21,87 @@ export interface CreateQuestionOptionDto {
   optionText: string;
   isCorrect: boolean;
   position: number | null;
+}
+
+export interface EditTestModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  test: TestDto | null;
+  onTestUpdated: () => void;
+}
+
+export interface CreateQuestionModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onQuestionCreated: () => void;
+}
+
+export interface CreateTestModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onTestCreated: () => void;
+}
+
+export interface TestModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  maxWidth?: string;
+  testId?: string;
+}
+
+export interface QuestionSelectorProps {
+  availableQuestions: QuestionDto[];
+  currentQuestionIds: number[];
+  selectedQuestionIds: number[];
+  onSelectionChange: (ids: number[]) => void;
+  onAdd: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+}
+
+export interface QuestionListProps {
+  questions: TestQuestionDto[];
+  onRemove: (questionId: number) => void;
+  loading?: boolean;
+  disabled?: boolean;
+}
+export interface TrueFalseInputProps {
+  value: boolean | string | null;
+  onChange: (value: boolean | string) => void;
+  disabled?: boolean;
+  name?: string;
+  idPrefix?: string;
+  label?: string;
+}
+
+export interface QuestionAnswerInputProps {
+  question: TestQuestionDto;
+  answer: string | undefined;
+  onAnswerChange: (questionId: number, answer: string) => void;
+  disabled?: boolean;
+}
+
+
+export interface LoadingSpinnerProps {
+  message?: string;
+  className?: string;
+}
+
+export interface ErrorAlertProps {
+  message: string | null;
+  className?: string;
+}
+
+export interface ModalFooterProps {
+  onCancel: () => void;
+  onSave: () => void;
+  saveLabel?: string;
+  cancelLabel?: string;
+  saving?: boolean;
+  disabled?: boolean;
 }
 
 // Hook Types

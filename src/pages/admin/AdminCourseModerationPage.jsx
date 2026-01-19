@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import useAuth from "../../hooks/useAuth";
 import axios from "axios";
 import { ModerationModal } from "../../components/admin/ModerationModal";
@@ -61,12 +61,7 @@ export default function AdminCourseModerationPage() {
   });
   const { auth } = useAuth();
 
-  useEffect(() => {
-    fetchReports();
-    fetchStats();
-  }, [filter]);
-
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -81,16 +76,21 @@ export default function AdminCourseModerationPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filter, auth.accessToken]);
 
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       const data = await reportApi.getStats(auth.accessToken);
       setStats(data);
     } catch (err) {
       console.error("Error fetching stats:", err);
     }
-  };
+  }, [auth.accessToken]);
+
+  useEffect(() => {
+    fetchReports();
+    fetchStats();
+  }, [fetchReports, fetchStats]);
 
   const handleModerate = async (reportId, moderationData) => {
     try {
