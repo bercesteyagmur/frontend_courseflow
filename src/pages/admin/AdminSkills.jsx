@@ -1,12 +1,28 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 import CreateSkillModal from "../../components/admin/CreateSkillModal";
+import EditSkillModal from "../../components/admin/EditSkillModal";
+import AdminSidebar from "../../components/admin/AdminSidebar";
 
 export default function AdminSkills() {
   const axiosPrivate = useAxiosPrivate();
   const [skills, setSkills] = useState([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingSkill, setEditingSkill] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // Create a lookup map for skill names by ID
+  const skillNameById = useMemo(() => {
+    const map = {};
+    skills.forEach((skill) => {
+      map[skill.skillId] = skill.skillName;
+    });
+    return map;
+  }, [skills]);
+
+  // Helper to get skill name by ID
+  const getSkillName = (id) => skillNameById[id] || `Unknown (${id})`;
 
   const loadSkills = async () => {
     setLoading(true);
@@ -35,57 +51,97 @@ export default function AdminSkills() {
     }
   };
 
+  const handleEdit = (skill) => {
+    setEditingSkill(skill);
+    setShowEditModal(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setShowEditModal(false);
+    setEditingSkill(null);
+  };
+
   useEffect(() => {
     loadSkills();
   }, []);
 
   return (
-    <div className="container mt-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h1>Manage Skills</h1>
-        <button
-          className="btn btn-primary"
-          onClick={() => setShowCreateModal(true)}
-        >
-          + Create Skill
-        </button>
-      </div>
-
-      {loading ? (
-        <p>Loading skills...</p>
-      ) : skills.length === 0 ? (
-        <p className="text-muted">No skills found.</p>
-      ) : (
-        <div className="table-responsive">
-          <table className="table table-striped">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Parent Skill</th>
-                <th className="text-end">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {skills.map((skill) => (
-                <tr key={skill.skillId}>
-                  <td>{skill.skillName}</td>
-                  <td>{skill.skillDescription}</td>
-                  <td>{skill.parentSkillId ? `ID: ${skill.parentSkillId}` : "—"}</td>
-                  <td className="text-end">
-                    <button
-                      className="btn btn-sm btn-outline-danger"
-                      onClick={() => handleDelete(skill.skillId)}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div className="container-fluid mt-4">
+      <div className="row">
+        {/* Left sidebar with admin links */}
+        <div className="col-md-3 mb-4">
+          <AdminSidebar />
         </div>
-      )}
+
+        {/* Main content area */}
+        <div className="col-md-9">
+          <div className="card shadow-sm">
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-center mb-4">
+                <h4 className="mb-0">Manage Skills</h4>
+                <button
+                  className="btn btn-primary"
+                  onClick={() => setShowCreateModal(true)}
+                >
+                  + Create Skill
+                </button>
+              </div>
+
+              {loading ? (
+                <p>Loading skills...</p>
+              ) : skills.length === 0 ? (
+                <p className="text-muted">No skills found.</p>
+              ) : (
+                <div className="table-responsive">
+                  <table className="table table-striped">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Parent Skill</th>
+                        <th>Prerequisites</th>
+                        <th className="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {skills.map((skill) => (
+                        <tr key={skill.skillId}>
+                          <td>{skill.skillName}</td>
+                          <td>{skill.skillDescription}</td>
+                          <td>
+                            {skill.parentSkillId
+                              ? getSkillName(skill.parentSkillId)
+                              : "—"}
+                          </td>
+                          <td>
+                            {skill.prerequisiteIds && skill.prerequisiteIds.length > 0
+                              ? skill.prerequisiteIds.map(getSkillName).join(", ")
+                              : "—"}
+                          </td>
+                          <td className="text-end">
+                            <button
+                              className="btn btn-sm btn-outline-primary me-2"
+                              onClick={() => handleEdit(skill)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="btn btn-sm btn-outline-danger"
+                              onClick={() => handleDelete(skill.skillId)}
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
 
       <CreateSkillModal
         isOpen={showCreateModal}
@@ -94,6 +150,16 @@ export default function AdminSkills() {
           setShowCreateModal(false);
           loadSkills();
         }}
+      />
+
+      <EditSkillModal
+        isOpen={showEditModal}
+        onClose={handleCloseEditModal}
+        onSkillUpdated={() => {
+          handleCloseEditModal();
+          loadSkills();
+        }}
+        skill={editingSkill}
       />
     </div>
   );
