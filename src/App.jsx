@@ -50,6 +50,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage";
 import AdminSkills from "./pages/admin/AdminSkills";
 import AdminActiveUsers from "./pages/admin/AdminActiveUsers";
+import TeacherCourseManagement from "./pages/TeacherCourseManagementPage.jsx";
 
 function AppContent() {
   const { achievement, showPopup, closePopup } = useAchievement();
@@ -109,6 +110,7 @@ function AppContent() {
                   element={<EditLesson />}
                 />
                 <Route path="/teacher/courses/:courseId/edit" element={<EditCourse />} />
+            <Route path="/teacher/courses/management" element={<TeacherCourseManagement/>}/>
               </Route>
 
               <Route element={<RequiredAuth allowedRoles={["ROLE_ADMIN"]} />}>
@@ -117,6 +119,7 @@ function AppContent() {
                   path="/admin/course-moderation"
                   element={<AdminCourseModerationPage />}
                 />
+
                 <Route path="/admin/users" element={<AdminUsers />} />
                 <Route
                   path="/admin/active-users"

@@ -92,12 +92,12 @@ export default function AdminCourseModerationPage() {
     fetchStats();
   }, [fetchReports, fetchStats]);
 
-  const handleModerate = async (reportId, action, moderationNote) => {
+  const handleModerate = async (reportId, moderationData) => {
     try {
       setLoading(true);
       await reportApi.moderateReport(
         reportId,
-        { action: action, moderationNote: moderationNote },
+        moderationData,
         auth.accessToken
       );
       await fetchReports();
@@ -105,7 +105,7 @@ export default function AdminCourseModerationPage() {
       setSelectedReport(null);
       alert("Report moderated successfully!");
     } catch (err) {
-      alert("Error moderating report: " + err.message);
+      alert("Error moderating report: " + (err.response?.data?.message || err.message));
       console.error("Error moderating report:", err);
     } finally {
       setLoading(false);

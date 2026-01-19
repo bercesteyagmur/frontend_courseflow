@@ -1,4 +1,5 @@
 import React from "react";
+import { Alert, Badge } from "react-bootstrap";
 import LessonList from "./LessonList";
 
 const CourseCard = ({

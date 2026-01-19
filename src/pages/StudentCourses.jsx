@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Toast, ToastContainer } from "react-bootstrap";
 import useAuth from "../hooks/useAuth";
 import { getUserIdFromToken } from "../api/Jwt";
 import useCourses from "../hooks/useCourses";
@@ -21,15 +22,15 @@ const StudentCourses = ({ mode = "all" }) => {
         navigate(`/student/courses/${courseId}`);
     };
 
-    const handleGoToLesson = (courseId, lessonId) => {
-        navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
-    };
+  const handleGoToLesson = (courseId, lessonId) => {
+    navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
+  };
 
-    const isUserEnrolled = (course) => {
-        if (!currentUserId) return false;
-        if (!Array.isArray(course.enrolledStudents)) return false;
-        return course.enrolledStudents.includes(currentUserId);
-    };
+  const isUserEnrolled = (course) => {
+    if (!currentUserId) return false;
+    if (!Array.isArray(course.enrolledStudents)) return false;
+    return course.enrolledStudents.includes(currentUserId);
+  };
 
     const filteredCourses = courses;
 

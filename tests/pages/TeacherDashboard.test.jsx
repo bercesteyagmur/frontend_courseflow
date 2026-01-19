@@ -60,7 +60,7 @@ describe("TeacherDashboard", () => {
       );
 
     expect(
-      await screen.findByText(/Welcome Bob/)
+      await screen.findByText(/Welcome, Bob/)
     ).toBeInTheDocument();
 
     expect(
@@ -71,12 +71,14 @@ describe("TeacherDashboard", () => {
     ).toBeInTheDocument();
 
     // buttons should be there
+
+
     expect(
-        screen.getByRole("button", { name: /Create course/i })
+        screen.getByRole("button", { name: /New course/i })
     ).toBeInTheDocument();
 
     expect(
-        screen.getByRole("button", { name: /Create lesson/i })
+        screen.getByRole("button", { name: /New lesson/i })
     ).toBeInTheDocument();
   });
 
