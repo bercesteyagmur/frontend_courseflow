@@ -1,0 +1,96 @@
+.skill-node {
+  letter-spacing: 0.1em;
+  padding: 18px 20px;
+  text-align: center;
+  border-radius: 18px;
+  background: #6366f1;
+  color: #ffffff;
+  font-weight: 600;
+  min-width: 190px;
+
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+}
+
+
+/* selected skill */
+.skill-node.selected {
+  transform: scale(1.20);
+  box-shadow:  0 18px 38px rgba(151, 58, 58, 0.35);
+}
+
+
+
+/* Learned skill */
+.skill-node.learned {
+  background: #91f81c;
+}
+
+
+/* SKILL  */
+
+.skill-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+/* base course card */
+.course-node {
+  padding: 16px 17px;
+  text-align: center;
+  border-radius: 14px;
+
+  background: #739ed5;
+
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+
+  box-shadow: 0 6px 14px rgba(34, 197, 94, 0.25);
+
+}
+
+/* hover effect only for unlocked courses */
+.course-node:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 22px rgba(34, 197, 94, 0.35);
+}
+
+
+
+/* locked course  */
+.course-node.locked {
+  background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+  color: #1f2937;
+  cursor: not-allowed;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.skill-node.dimmed {
+  opacity: 0.45;
+  filter: grayscale(30%);
+}
+
+/* hover for skills in grid view */
+.skill-node:not(.selected):not(.dimmed):hover {
+  transform:  scale(1.06);
+  box-shadow: 0 12px 26px rgba(99, 102, 241, 0.45); /* purple */
+}
+
+
+.graph-label {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6b7280; 
+  padding: 6px 14px;
+  border-radius: 10px;
+
+  background: #f9fafb 0%;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+
+}

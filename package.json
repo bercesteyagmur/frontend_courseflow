@@ -30,6 +30,7 @@
     "react-router-dom": "^7.9.3",
     "react-spinners": "^0.17.0",
     "react-toastify": "^11.0.5",
+    "reactflow": "^11.11.4",
     "reactjs-otp-input": "^2.0.10",
     "recharts": "^3.5.1"
   },

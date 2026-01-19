@@ -8,6 +8,8 @@ import Landing from "./pages/Landing";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
+import SkillGraphPage from "./components/skill-graph/SkillGraphPage";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -44,7 +46,7 @@ import EditCourse from "./pages/EditCourse";
 import TeacherLessonDetails from "./pages/TeacherLessonDetails";
 import EditLesson from "./pages/EditLesson";
 
-// Admin pages
+// Admin pages//
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage";
@@ -106,6 +108,7 @@ function AppContent() {
               <Route path="/profile" element={<Profile />} />
               <Route path="/courses/all" element={<CoursesPage />} />
               <Route path="/achievements" element={<Achievements />} />
+              <Route path="/skills/graph" element={<SkillGraphPage/>}/>
             </Route>
           </Route>
 
