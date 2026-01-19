@@ -7,12 +7,15 @@ import { getStatusBadgeClass, formatTime } from "../../util/testUtils";
 import QuestionAnswerInput from "./QuestionAnswerInput";
 import ErrorAlert from "./ErrorAlert";
 import LoadingSpinner from "./LoadingSpinner";
+import useAchievement from "../../hooks/useAchievement";
+import { AchievementContextType } from "../../types/achievementTypes";
 
 export const ShortTestModal = ({
   testId,
   show,
   onClose,
 }: ShortTestModalProps) => {
+  const achievementContext = useAchievement() as AchievementContextType | null;
   const {
     testDetails,
     questions,
@@ -127,6 +130,9 @@ export const ShortTestModal = ({
     const result = await handleSubmitAttempt();
     if (result) {
       setSubmissionResult(result);
+      setTimeout(() => {
+        achievementContext?.checkNow?.();
+      }, 1500);
     }
   };
 
@@ -140,9 +146,12 @@ export const ShortTestModal = ({
       const result = await handleSubmitAttempt();
       if (result) {
         setSubmissionResult(result);
+        setTimeout(() => {
+          achievementContext?.checkNow?.();
+        }, 1500);
       }
     };
-  }, [handleSubmitAttempt]);
+  }, [handleSubmitAttempt, achievementContext]);
 
   const handleClose = async () => {
     if (timerIntervalRef.current) {

@@ -58,7 +58,7 @@ export const ReportModal = ({
   };
 
   return (
-    <Modal show={show} onHide={onClose} centered backdrop="static" size="lg">
+    <Modal show={show} onHide={onClose}  style={{zIndex:2000}} centered backdrop="static" size="lg">
       <Modal.Header closeButton>
         <div className="d-flex align-items-center gap-2">
           <ExclamationCircleFill color="#dc3545" size={22} />
