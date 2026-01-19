@@ -46,7 +46,7 @@ import EditCourse from "./pages/EditCourse";
 import TeacherLessonDetails from "./pages/TeacherLessonDetails";
 import EditLesson from "./pages/EditLesson";
 
-// Admin pages
+// Admin pages//
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminCourseModerationPage from "./pages/admin/AdminCourseModerationPage";
@@ -107,7 +107,7 @@ function AppContent() {
                   element={<LessonDetails />}
                 />
               </Route>
-
+                
               <Route element={<RequiredAuth allowedRoles={["ROLE_TEACHER", "ROLE_ADMIN"]} />}>
                 <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
                 <Route path="/teacher/lessons/new" element={<CreateLesson />} />
