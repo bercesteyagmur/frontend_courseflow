@@ -5,13 +5,16 @@ import useAuth from "../hooks/useAuth";
 import { getUserIdFromToken } from "../api/Jwt";
 import useCourses from "../hooks/useCourses";
 import CoursesListPage from "../components/CoursesListPage";
+import { toast } from "react-toastify";
+import { useAxiosPrivate } from "../hooks/useAxiosPrivate";
 
 const StudentCourses = ({ mode = "all" }) => {
     const { auth } = useAuth();
     const navigate = useNavigate();
+    const axiosPrivate = useAxiosPrivate();
 
     const [searchTerm, setSearchTerm] = useState("");
-    const { courses, loading, error } = useCourses(searchTerm, mode);
+    const { courses, loading, error, fetchCourses } = useCourses(searchTerm, mode);
 
     const currentUserId =
         auth?.accessToken ? getUserIdFromToken(auth.accessToken) : null;
@@ -22,15 +25,15 @@ const StudentCourses = ({ mode = "all" }) => {
         navigate(`/student/courses/${courseId}`);
     };
 
-  const handleGoToLesson = (courseId, lessonId) => {
-    navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
-  };
+    const handleGoToLesson = (courseId, lessonId) => {
+        navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
+    };
 
-  const isUserEnrolled = (course) => {
-    if (!currentUserId) return false;
-    if (!Array.isArray(course.enrolledStudents)) return false;
-    return course.enrolledStudents.includes(currentUserId);
-  };
+    const isUserEnrolled = (course) => {
+        if (!currentUserId) return false;
+        if (!Array.isArray(course.enrolledStudents)) return false;
+        return course.enrolledStudents.includes(currentUserId);
+    };
 
     const filteredCourses = courses;
 
@@ -44,6 +47,7 @@ const StudentCourses = ({ mode = "all" }) => {
             const enrolled = isUserEnrolled(course);
             return {
                 isEnrolled: enrolled,
+                onEnroll: !enrolled ? () => handleEnroll(courseId) : undefined,
                 onGoToCourse: () => handleGoToCourse(courseId),
                 onViewLesson: (lessonId) => handleGoToLesson(courseId, lessonId),
                 showOwner: true,
@@ -74,6 +78,17 @@ const StudentCourses = ({ mode = "all" }) => {
         };
     }, []);
 
+    const handleEnroll = async (courseId) => {
+        try {
+            await axiosPrivate.put(`/courses/enroll/${courseId}`);
+            // Refresh courses list
+            fetchCourses();
+            toast.success("Successfully enrolled!");
+        } catch (err) {
+            toast.error("Failed to enroll");
+        }
+    };
+
     return (
         <CoursesListPage
             title={title}
@@ -85,6 +100,7 @@ const StudentCourses = ({ mode = "all" }) => {
             onSearchTermChange={setSearchTerm}
             getCourseCardProps={getCardProps}
             filterCourses={filterCourses}
+            onEnroll={handleEnroll}
         />
     );
 };
