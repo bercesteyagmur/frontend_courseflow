@@ -3,6 +3,13 @@ import "../pages/CreateLesson.css";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 
 const indentPx = 14;
+const isValidHttpsImageUrl = (url) => {
+  if (!url) return false;
+  const trimmed = String(url).trim();
+  // allow optional query strings
+  return /^https:\/\/.+\.(png|jpe?g)(\?.*)?$/i.test(trimmed);
+};
+
 const flattenSkillTree = (nodes = [], level = 0) =>
   nodes.flatMap((s) => [
     { ...s, _level: level },
@@ -20,6 +27,7 @@ const CourseForm = ({
 
   const [courseName, setCourseName] = useState("");
   const [courseDescription, setCourseDescription] = useState("");
+  const [courseImageUrl, setCourseImageUrl] = useState("");
 
   const [skills, setSkills] = useState([]);
   const [selectedSkillIds, setSelectedSkillIds] = useState([]);
@@ -36,6 +44,7 @@ const CourseForm = ({
     if (!initialCourse) return;
     setCourseName(initialCourse.courseName ?? "");
     setCourseDescription(initialCourse.courseDescription ?? "");
+    setCourseImageUrl(initialCourse.courseImageUrl ?? "");
     setIsPublic(
       typeof initialCourse.isPublic === "boolean" ? initialCourse.isPublic : true
     );
@@ -85,6 +94,10 @@ const CourseForm = ({
     });
   }, [flattenedSkills, skillSearch]);
 
+  const courseImageUrlTrimmed = (courseImageUrl || "").trim();
+  const courseImageUrlValid = !courseImageUrlTrimmed ? false : isValidHttpsImageUrl(courseImageUrlTrimmed);
+  const courseImageUrlShowError = Boolean(courseImageUrlTrimmed) && !courseImageUrlValid;
+
   const toggleSkill = (id) => {
     setSelectedSkillIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -105,6 +118,16 @@ const CourseForm = ({
       return;
     }
 
+    if (!courseImageUrlTrimmed) {
+      setSubmitError("Course image URL is required.");
+      return;
+    }
+
+    if (!courseImageUrlValid) {
+      setSubmitError("Course image URL must be a valid https link ending in .png/.jpg/.jpeg");
+      return;
+    }
+
     if (!selectedSkillIds.length) {
       setSubmitError("You must select at least one skill.");
       return;
@@ -115,6 +138,7 @@ const CourseForm = ({
       await onSubmit?.({
         courseName: courseName.trim(),
         courseDescription: courseDescription.trim(),
+        courseImageUrl: courseImageUrlTrimmed,
         selectedSkillIds,
         isPublic,
         mockContent: mockContent.trim(),
@@ -173,6 +197,36 @@ const CourseForm = ({
               onChange={(e) => setCourseDescription(e.target.value)}
             />
           </div>
+
+          {/* Course image URL */}
+          <div className="mb-4">
+            <label className="form-label create-lesson-label">course image (https .png/.jpg/.jpeg)</label>
+            <input
+              type="url"
+              className={`form-control create-lesson-input ${courseImageUrlShowError ? "is-invalid" : ""}`}
+              placeholder="https://example.com/course-image.png"
+              value={courseImageUrl}
+              onChange={(e) => setCourseImageUrl(e.target.value)}
+            />
+            {courseImageUrlShowError && (
+              <div className="invalid-feedback">
+                Please enter a valid https image link ending in .png, .jpg, or .jpeg.
+              </div>
+            )}
+            {courseImageUrlValid && (
+              <div className="mt-2">
+                <img
+                  src={courseImageUrlTrimmed}
+                  alt="Course preview"
+                  style={{ maxWidth: "100%", maxHeight: 180, borderRadius: 8 }}
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              </div>
+            )}
+          </div>
+
 
           {/* Skills */}
           <section className="mb-5">

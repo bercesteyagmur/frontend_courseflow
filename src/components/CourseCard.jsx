@@ -3,6 +3,11 @@ import { Alert, Badge } from "react-bootstrap";
 import LessonList from "./LessonList";
 import { FiChevronDown, FiChevronUp, FiUser, FiTag } from "react-icons/fi";
 
+const isValidHttpsImageUrl = (url) => {
+    if (!url) return false;
+    return /^https:\/\/.+\.(png|jpe?g)(\?.*)?$/i.test(String(url).trim());
+};
+
 const CourseCard = ({
     course,
     isExpanded,
@@ -22,6 +27,8 @@ const CourseCard = ({
     const courseDescription =
         course.courseDescription ?? course.description ?? "";
     const ownerName = course.ownerName;
+    const courseImageUrl = course.courseImageUrl;
+    const showCourseImage = isValidHttpsImageUrl(courseImageUrl);
     const ownerId = course.ownerId;
 
     const resolvedPrimaryText =
@@ -31,15 +38,16 @@ const CourseCard = ({
     const lessonsCount = Array.isArray(course.lessons) ? course.lessons.length : 0;
 
     return (
-        <div 
-            className="card border-0 shadow-sm" 
-            style={{ 
-                transition: 'all 0.2s ease-in-out',
-                borderRadius: '12px',
-                overflow: 'hidden'
-            }}
-        >
-            <div className="card-body p-4">
+        <div className="card shadow-sm">
+            {showCourseImage && (
+                <img
+                    src={courseImageUrl}
+                    alt={courseName ? `${courseName} cover` : "Course cover"}
+                    style={{ width: "100%", height: 180, objectFit: "cover", borderTopLeftRadius: 6, borderTopRightRadius: 6 }}
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                />
+            )}
+            <div className="card-body">
                 <div className="d-flex justify-content-between align-items-start flex-wrap gap-3">
                     <div className="flex-grow-1">
                         {/* Course Title */}

@@ -59,6 +59,7 @@ const EditCourse = () => {
     selectedSkillIds,
     isPublic,
     mockContent,
+    courseImageUrl,
   }) => {
     const token = auth?.accessToken;
     if (!token) {
@@ -78,6 +79,7 @@ const EditCourse = () => {
       skills: selectedSkillIds.map((id) => ({ skillId: id })),
       isPublic,
       mockContent,
+      courseImageUrl,
     };
 
     await axiosPrivate.put(`/courses/course/${courseId}/update`, payload);
