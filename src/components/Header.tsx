@@ -59,8 +59,11 @@ export default function Header() {
                   <NavLink to="/skills/graph" className="nav-link">
                     Learn Path
                   </NavLink>
-                  <NavLink to="/courses/all" className="nav-link">
-                    Courses
+                  <NavLink
+                    to={auth?.roles?.includes("ROLE_STUDENT") ? "/student/courses" : "/courses/all"}
+                    className="nav-link"
+                  >
+                  Courses
                   </NavLink>
                   <NavLink to="/achievements" className="nav-link">
                     Achievements

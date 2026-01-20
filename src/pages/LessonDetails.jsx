@@ -1,6 +1,7 @@
-﻿import React from "react";
+﻿import React, { useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import useLessonDetails from "../hooks/useLessonDetails";
+import useCourseDetails from "../hooks/useCourseDetails";
 import LessonContentRenderer from "../components/LessonContentRenderer";
 import { FiArrowLeft, FiBook, FiBookOpen, FiAlertCircle } from "react-icons/fi";
 //
@@ -20,6 +21,25 @@ const LessonDetails = () => {
     //     }
     //     return "/dashboard/student";
     // };
+
+    const { course } = useCourseDetails(courseId);
+
+    const lessonNav = useMemo(() => {
+        const lessons = Array.isArray(course?.lessons) ? course.lessons : [];
+        const ids = lessons
+            .map((l) => l?.id ?? l?.lessonId)
+            .filter((v) => v !== undefined && v !== null)
+            .map((v) => String(v));
+
+        const currentId = String(lessonId ?? "");
+        const currentIndex = ids.findIndex((id) => id === currentId);
+
+        const prevId = currentIndex > 0 ? ids[currentIndex - 1] : null;
+        const nextId = currentIndex >= 0 && currentIndex < ids.length - 1 ? ids[currentIndex + 1] : null;
+        const isLast = currentIndex >= 0 && currentIndex === ids.length - 1;
+
+        return { prevId, nextId, isLast, hasSequence: ids.length > 0 && currentIndex >= 0 };
+    }, [course?.lessons, lessonId]);
 
     return (
         <main className="py-4" style={{ backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
@@ -142,6 +162,45 @@ const LessonDetails = () => {
                                     </div>
                                 )}
                             </div>
+
+                            {/* Lesson navigation */}
+                            {lessonNav.hasSequence && (
+                                <div className="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        className="btn btn-outline-secondary"
+                                        disabled={!lessonNav.prevId}
+                                        onClick={() => {
+                                            if (!lessonNav.prevId) return;
+                                            navigate(`/student/courses/${courseId}/lessons/${lessonNav.prevId}`);
+                                        }}
+                                    >
+                                        Previous lesson
+                                    </button>
+
+                                    {lessonNav.isLast ? (
+                                        <button
+                                            type="button"
+                                            className="btn btn-success"
+                                            onClick={() => navigate(`/student/courses/${courseId}`)}
+                                        >
+                                            Complete course
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            disabled={!lessonNav.nextId}
+                                            onClick={() => {
+                                                if (!lessonNav.nextId) return;
+                                                navigate(`/student/courses/${courseId}/lessons/${lessonNav.nextId}`);
+                                            }}
+                                        >
+                                            Next lesson
+                                        </button>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </article>
                 )}

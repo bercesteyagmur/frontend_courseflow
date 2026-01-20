@@ -5,12 +5,63 @@ import useAuth from "../hooks/useAuth";
 import { getUserIdFromToken } from "../api/Jwt";
 import useCourses from "../hooks/useCourses";
 import CoursesListPage from "../components/CoursesListPage";
+import useAxiosPrivate from "../hooks/useAxiosPrivate";
+
 
 
 const StudentCourses = ({ mode = "all" }) => {
     const { auth } = useAuth();
     const navigate = useNavigate();
     
+
+    const axiosPrivate = useAxiosPrivate();
+
+    const [enrollingCourseIds, setEnrollingCourseIds] = useState(() => new Set());
+    const [enrolledOverrides, setEnrolledOverrides] = useState(() => new Set());
+
+    const [toast, setToast] = useState({
+        show: false,
+        message: "",
+        variant: "success",
+    });
+
+    const handleEnroll = async (courseId) => {
+        if (!courseId) return;
+
+        // disable the button while enrolling
+        setEnrollingCourseIds((prev) => {
+            const next = new Set(prev);
+            next.add(courseId);
+            return next;
+        });
+
+        try {
+            await axiosPrivate.put(`/courses/enroll/${courseId}`);
+
+            // make UI treat the user as enrolled immediately
+            setEnrolledOverrides((prev) => {
+                const next = new Set(prev);
+                next.add(courseId);
+                return next;
+            });
+
+            setToast({ show: true, message: "Enrolled successfully.", variant: "success" });
+        } catch (err) {
+            const msg =
+                typeof err?.response?.data === "string"
+                    ? err.response.data
+                    : "Could not enroll. Please try again.";
+
+            setToast({ show: true, message: msg, variant: "danger" });
+        } finally {
+            setEnrollingCourseIds((prev) => {
+                const next = new Set(prev);
+                next.delete(courseId);
+                return next;
+            });
+        }
+    };
+
 
     const [searchTerm, setSearchTerm] = useState("");
     const { courses, loading, error } = useCourses(searchTerm, mode);
@@ -28,11 +79,12 @@ const StudentCourses = ({ mode = "all" }) => {
     navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
   };
 
-  const isUserEnrolled = (course) => {
-    if (!currentUserId) return false;
-    if (!Array.isArray(course.enrolledStudents)) return false;
-    return course.enrolledStudents.includes(currentUserId);
-  };
+    const isUserEnrolled = (course, courseId) => {
+        if (enrolledOverrides.has(courseId)) return true;
+        if (!currentUserId) return false;
+        if (!Array.isArray(course.enrolledStudents)) return false;
+        return course.enrolledStudents.includes(currentUserId);
+    };
 
     const filteredCourses = courses;
 
@@ -43,16 +95,34 @@ const StudentCourses = ({ mode = "all" }) => {
 
     const getCardProps = useMemo(() => {
         return (course, courseId) => {
-            const enrolled = isUserEnrolled(course);
+            const enrolled = isUserEnrolled(course, courseId);
+            const enrolling = enrollingCourseIds.has(courseId);
+
             return {
                 isEnrolled: enrolled,
                 onGoToCourse: () => handleGoToCourse(courseId),
-                onViewLesson: (lessonId) => handleGoToLesson(courseId, lessonId),
+
+                // pass  when enrolled  button "View lesson" disappears otherwise
+                onViewLesson: enrolled ? (lessonId) => handleGoToLesson(courseId, lessonId) : undefined,
+
                 showOwner: true,
+
+                // enroll button calls backend 
+                primaryButtonText: enrolled
+                    ? "Go to course"
+                    : enrolling
+                        ? "Enrolling..."
+                        : "Enroll in course",
+
+                // if enrolling is null disables the button
+                onPrimaryAction: enrolled
+                    ? () => handleGoToCourse(courseId)
+                    : enrolling
+                        ? null
+                        : () => handleEnroll(courseId),
             };
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [currentUserId]);
+    }, [currentUserId, enrollingCourseIds, enrolledOverrides]);
 
     const filterCourses = useMemo(() => {
         return (list, term) => {
@@ -76,18 +146,34 @@ const StudentCourses = ({ mode = "all" }) => {
         };
     }, []);
 
+    
+
     return (
-        <CoursesListPage
-            title={title}
-            courses={filteredCourses}
-            loading={loading}
-            error={error}
-            emptyMessage={emptyMessage}
-            searchTerm={searchTerm}
-            onSearchTermChange={setSearchTerm}
-            getCourseCardProps={getCardProps}
-            filterCourses={filterCourses}
-        />
+        <>
+            <CoursesListPage
+                title={title}
+                courses={filteredCourses}
+                loading={loading}
+                error={error}
+                emptyMessage={emptyMessage}
+                searchTerm={searchTerm}
+                onSearchTermChange={setSearchTerm}
+                getCourseCardProps={getCardProps}
+                filterCourses={filterCourses}
+            />
+
+            <ToastContainer position="bottom-end" className="p-3">
+                <Toast
+                    bg={toast.variant}
+                    show={toast.show}
+                    onClose={() => setToast((t) => ({ ...t, show: false }))}
+                    delay={2500}
+                    autohide
+                >
+                    <Toast.Body className="text-white">{toast.message}</Toast.Body>
+                </Toast>
+            </ToastContainer>
+        </>
     );
 };
 
