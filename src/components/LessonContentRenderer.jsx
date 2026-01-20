@@ -64,12 +64,13 @@ function isSoundCloudUrl(rawUrl) {
     }
 }
 
+// Checks now also for .png and .gif
 function isJpgUrl(rawUrl) {
     try {
         const u = new URL(rawUrl);
         if (u.protocol !== "https:") return false;
         const p = u.pathname.toLowerCase();
-        return p.endsWith(".jpg") || p.endsWith(".jpeg");
+        return p.endsWith(".jpg") || p.endsWith(".jpeg") || p.endsWith(".png") || p.endsWith(".gif");
     } catch {
         return false;
     }
@@ -148,7 +149,7 @@ export default function LessonContentRenderer({ lessonContent }) {
                     if (!isJpgUrl(b.url)) {
                         return (
                             <div key={idx} className="alert alert-warning mb-0">
-                                Invalid image link (must be https and end in .jpg/.jpeg).
+                                Invalid image link (must be https and end in .jpg/.jpeg/.png/.gif).
                             </div>
                         );
                     }
