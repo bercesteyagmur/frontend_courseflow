@@ -10,13 +10,15 @@ export default function Header() {
   const navigate = useNavigate();
   const logout = useLogout();
 
+
+
   const handleLogout = async () => {
     await logout();
     navigate("/");
   };
 
   const getDashboardPath = () => {
-    if (auth?.role === "Admin" || auth?.roles?.includes("ROLE_ADMIN")) {
+    if (auth?.roles?.includes("ROLE_ADMIN")) {
       return "/admin/dashboard";
     }
     if (auth?.roles?.includes("ROLE_TEACHER")) {
@@ -36,16 +38,11 @@ export default function Header() {
         <nav className="header-nav">
           {auth?.accessToken ? (
             <>
-              {auth?.role === "ROLE_ADMIN" ? (
+              {auth?.roles?.includes("ROLE_ADMIN") ? (
+         
                 <div className="nav-links">
-                  <NavLink to="/admin/dashboard" className="nav-link">
-                    Dashboard
-                  </NavLink>
-                  <NavLink to="/admin/users" className="nav-link">
-                    Manage Users
-                  </NavLink>
-                  <NavLink to="/admin/courses" className="nav-link">
-                    Manage Courses
+                  <NavLink to="/profile" className="nav-link">
+                    Profile
                   </NavLink>
                   <button className="btn btn-signout" onClick={handleLogout}>
                     Sign out
