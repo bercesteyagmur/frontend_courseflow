@@ -17,6 +17,7 @@ export default function CreateCourse() {
     selectedSkillIds,
     isPublic,
     mockContent,
+    courseImageUrl,
   }) => {
     const token = auth?.accessToken;
     if (!token) {
@@ -35,6 +36,7 @@ export default function CreateCourse() {
       skills: (selectedSkillIds || []).map((id) => ({ skillId: id })),
       isPublic,
       mockContent,
+      courseImageUrl,
     };
 
     console.log("Submitting payload:", payload); // Debug log
