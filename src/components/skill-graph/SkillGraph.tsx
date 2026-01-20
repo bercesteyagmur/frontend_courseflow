@@ -119,18 +119,25 @@ export default function SkillGraph(graphProps: graphProps) {
 
     // ---   PREREQUISITE SKILLS  ---
     // Prerequisites are skills that must be learned BEFORE the selected skill
-    const prereqs = skills.filter(function (s) {
-      return selectedSkill!.preSkillId.includes(s.skillId);
-    });
+    const prereqs = skills.filter((s) => {
+  return (
+    Array.isArray(selectedSkill!.preSkillId) &&
+    selectedSkill!.preSkillId.includes(s.skillId)
+  );
+});
 
     prereqs.sort(function (a, b) {
       return a.skillName.localeCompare(b.skillName);
     });
 
     // ---  POST-REQUIREMENT SKILLS ---
-    const postreqs = skills.filter(function (s) {
-      return s.preSkillId.includes(selectedSkill!.skillId);
-    });
+    const postreqs = skills.filter((s) => {
+  return (
+    Array.isArray(s.preSkillId) &&
+    s.preSkillId.includes(selectedSkill!.skillId)
+  );
+});
+
 
     /* LABELS */
 
