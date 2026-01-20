@@ -47,12 +47,6 @@ export default function AdminSidebar() {
       description: "User management"
     },
     {
-      to: "/admin/courses",
-      icon: FiBook,
-      label: "Manage Courses",
-      description: "Course management"
-    },
-    {
       to: "/admin/skills",
       icon: FiTag,
       label: "Manage Skills",
