@@ -2,11 +2,22 @@
 import { useParams, useNavigate } from "react-router-dom";
 import useLessonDetails from "../hooks/useLessonDetails";
 import LessonContentRenderer from "../components/LessonContentRenderer";
+import useAuth from "../hooks/useAuth";
 
 const LessonDetails = () => {
     const { courseId, lessonId } = useParams();
     const navigate = useNavigate();
     const { lesson, loading, error } = useLessonDetails(courseId, lessonId);
+    const { auth } = useAuth();
+
+    // Determine the correct dashboard based on user role
+    const getDashboardPath = () => {
+        const role = auth?.role;
+        if (role === "ROLE_TEACHER" || role === "ROLE_ADMIN") {
+            return "/dashboard/teacher";
+        }
+        return "/dashboard/student";
+    };
 
     return (
         <main className="py-4">
@@ -16,7 +27,7 @@ const LessonDetails = () => {
                         <button
                             type="button"
                             className="btn btn-link p-0"
-                            onClick={() => navigate("/dashboard/student")}
+                            onClick={() => navigate(getDashboardPath())}
                         >
                             ← Back to dashboard
                         </button>
@@ -32,7 +43,7 @@ const LessonDetails = () => {
                         <button
                             type="button"
                             className="btn btn-link p-0"
-                            onClick={() => navigate("/student/courses")}
+                            onClick={() => navigate("/courses/all")}
                         >
                             Back to all courses
                         </button>
