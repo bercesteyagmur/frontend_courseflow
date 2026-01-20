@@ -31,10 +31,7 @@ export default function SkillGraphPage() {
 
    // fetches datas from backend and resets the page state.
  async function loadInitialData() {
-  // 1️⃣ BASE GRAPH — tüm skill’ler (PostgreSQL)
   const allSkillsFromDb = await getAllSkillsFromPostgres();
-
-  // 2️⃣ Course–Skill relations (değişmedi)
   const skillCourseRelations = await getCourseSkillGraph();
 
   const coursesGroupedBySkillId: { [key: number]: CourseMetaDto[] } = {};
@@ -49,8 +46,7 @@ export default function SkillGraphPage() {
     });
   }
 
-  // 3️⃣ STATE’leri set et
-  setAllSkills(allSkillsFromDb);   // 🔥 ARTIK BOŞ KALMAZ
+  setAllSkills(allSkillsFromDb);
   setCourseSkillMap(coursesGroupedBySkillId);
   setSelectedSkillId(null);
   setPathSkillIds([]);
