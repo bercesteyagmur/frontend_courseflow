@@ -38,17 +38,6 @@ const CourseCard = ({
     const lessonsCount = Array.isArray(course.lessons) ? course.lessons.length : 0;
 
     return (
-<<<<<<< HEAD
-        <div 
-            className="card border-0 shadow-sm" 
-            style={{ 
-                transition: 'all 0.2s ease-in-out',
-                borderRadius: '12px',
-                overflow: 'hidden'
-            }}
-        >
-            <div className="card-body p-4">
-=======
         <div className="card shadow-sm">
             {showCourseImage && (
                 <img
@@ -59,7 +48,6 @@ const CourseCard = ({
                 />
             )}
             <div className="card-body">
->>>>>>> fafe219 (course creation with images)
                 <div className="d-flex justify-content-between align-items-start flex-wrap gap-3">
                     <div className="flex-grow-1">
                         {/* Course Title */}
