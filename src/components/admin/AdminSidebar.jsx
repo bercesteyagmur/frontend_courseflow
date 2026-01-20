@@ -7,11 +7,31 @@ import {
   FiActivity, 
   FiAlertCircle 
 } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 
 export default function AdminSidebar() {
+
+  const [newReports,setNewReports] = useState(0);
   // simple mock number for new reports
   // later this will come from backend
-  const newReports = 3; // example: 3 new report items
+
+  const axiosPrivate = useAxiosPrivate();
+
+
+  const fetchNewReports = async () => {
+    try{
+        const response = await axiosPrivate.get('/report/all/count');
+        setNewReports(response.data);
+    }catch(error){
+        console.log(error);
+    }
+  };
+
+  useEffect(()=>{
+      fetchNewReports();
+  },[])
+
 
   const navItems = [
     {
@@ -49,7 +69,7 @@ export default function AdminSidebar() {
       icon: FiAlertCircle,
       label: "Course Moderation",
       description: "Review flagged content",
-      badge: newReports
+      badge: newReports 
     }
   ];
 
@@ -61,11 +81,7 @@ export default function AdminSidebar() {
         position: 'sticky',
         top: '20px'
       }}
-    >
-    
-        
-
-      
+    >  
       <div className="list-group list-group-flush">
         {navItems.map((item) => {
           const Icon = item.icon;
