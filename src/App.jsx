@@ -109,6 +109,9 @@ function AppContent() {
               <Route path="/courses/all" element={<CoursesPage />} />
               <Route path="/achievements" element={<Achievements />} />
               <Route path="/skills/graph" element={<SkillGraphPage/>}/>
+              {/* Course viewing routes - accessible to all authenticated users */}
+              <Route path="/student/courses/:courseId" element={<CourseDetails />} />
+              <Route path="/student/courses/:courseId/lessons/:lessonId" element={<LessonDetails />} />
             </Route>
           </Route>
 
@@ -118,8 +121,6 @@ function AppContent() {
               <Route path="/dashboard/student" element={<StudentDashboard />} />
               <Route path="/student/courses" element={<StudentCourses mode="all" />} />
               <Route path="/student/my-courses" element={<StudentCourses mode="enrolled" />} />
-              <Route path="/student/courses/:courseId" element={<CourseDetails />} />
-              <Route path="/student/courses/:courseId/lessons/:lessonId" element={<LessonDetails />} />
             </Route>
           </Route>
 
