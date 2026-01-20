@@ -1,0 +1,36 @@
+.brand-logo-container {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--transition-base);
+}
+
+.brand-logo-container:hover {
+    opacity: 0.9;
+}
+
+.brand-logo-img {
+    width: 45px;
+    filter: brightness(0) invert(1);
+}
+
+.brand-logo-text {
+    font-weight: var(--font-weight-semibold);
+    color: #fff;
+    font-size: var(--font-size-xl);
+}
+
+.footer-brand {
+    justify-content: center;
+}
+
+@media (min-width: 768px) {
+    .footer-brand {
+        justify-content: flex-start;
+    }
+}

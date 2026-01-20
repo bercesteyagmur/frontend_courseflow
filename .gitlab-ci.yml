@@ -1,0 +1,223 @@
+stages:
+  - install
+  - lint
+  - build
+  - test
+  - security
+  - docker_deploy
+
+variables:
+  NODE_VERSION: "18"
+
+.default_cache: &global_cache
+  key:
+    files:
+      - package-lock.json
+    prefix: "v2"
+  paths:
+    - node_modules/
+    - .npm/
+  policy: pull-push
+
+install_dependencies:
+  stage: install
+  image: node:${NODE_VERSION}
+  cache:
+    <<: *global_cache
+  script:
+    - npm ci --cache .npm --prefer-offline
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+lint_code:
+  stage: lint
+  image: node:${NODE_VERSION}
+  cache:
+    <<: *global_cache
+  script:
+    - npm run lint
+  dependencies:
+    - install_dependencies
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+build_project:
+  stage: build
+  image: node:${NODE_VERSION}
+  cache:
+    <<: *global_cache
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  dependencies:
+    - install_dependencies
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+unit_tests:
+  stage: test
+  image: node:${NODE_VERSION}
+  cache:
+    <<: *global_cache
+  script:
+    - npx vitest run --coverage --reporter=junit --reporter=verbose
+    - |
+      if (Test-Path "coverage/coverage-summary.json") {
+        $coverageSummary = Get-Content "coverage/coverage-summary.json" | ConvertFrom-Json
+        $lineCoverage = $coverageSummary.total.lines.pct
+        Write-Host "Total coverage: $lineCoverage%"
+      } else {
+        Write-Host "Total coverage: 0% - No coverage files found"
+      }
+  coverage: '/Total coverage:\s*(\d+\.?\d*)%/'
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+    paths:
+      - coverage/
+      - junit.xml
+    expire_in: 1 day
+  dependencies:
+    - install_dependencies
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+bundle_analysis:
+  stage: test
+  image: node:${NODE_VERSION}
+  cache:
+    <<: *global_cache
+  script:
+    - npm run build
+    - |
+      Write-Host "Bundle Analysis:"
+      $jsFiles = Get-ChildItem "dist/assets/*.js" -Recurse -ErrorAction SilentlyContinue
+      $cssFiles = Get-ChildItem "dist/assets/*.css" -Recurse -ErrorAction SilentlyContinue
+
+      $jsTotal = ($jsFiles | Measure-Object -Property Length -Sum).Sum
+      $cssTotal = ($cssFiles | Measure-Object -Property Length -Sum).Sum
+
+      Write-Host "Total JS: $([math]::Round($jsTotal/1KB, 2)) KB"
+      Write-Host "Total CSS: $([math]::Round($cssTotal/1KB, 2)) KB"
+      Write-Host ""
+      Write-Host "Largest files:"
+      Get-ChildItem "dist/assets/*.js", "dist/assets/*.css" -Recurse -ErrorAction SilentlyContinue | 
+        Sort-Object Length -Descending | 
+        Select-Object -First 5 | 
+        Format-Table Name, @{Name="Size (KB)"; Expression={[math]::Round($_.Length/1KB, 2)}} -AutoSize
+  dependencies:
+    - install_dependencies
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+smoke_test:
+  stage: test
+  image: node:${NODE_VERSION}
+  cache:
+    <<: *global_cache
+  script:
+    - npm run build
+    - |
+      Write-Host "Starting server..."
+      
+      # Start server using PowerShell Job for better cleanup
+      $job = Start-Job -ScriptBlock {
+        Set-Location $using:PWD
+        npx serve -s dist -p 3000
+      }
+      
+      Start-Sleep -Seconds 5
+      
+      Write-Host "Testing endpoint..."
+      try {
+        $response = Invoke-WebRequest "http://localhost:3000" -UseBasicParsing -TimeoutSec 10
+        Write-Host "Smoke test passed — server reachable! Status: $($response.StatusCode)"
+      } catch {
+        Write-Host "Could not reach http://localhost:3000"
+        Write-Host "Error: $($_.Exception.Message)"
+        exit 1
+      } finally {
+        Write-Host "Stopping server..."
+        try {
+          # Properly stop the PowerShell job
+          Stop-Job $job -ErrorAction SilentlyContinue
+          Remove-Job $job -Force -ErrorAction SilentlyContinue
+          
+          # Kill any remaining serve processes
+          Get-Process | Where-Object { $_.ProcessName -like "*node*" -or $_.Name -like "*serve*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+          
+          Write-Host "Server stopped successfully"
+        } catch {
+          Write-Host "Warning: Could not cleanly stop server, but test completed"
+        }
+      }
+  dependencies:
+    - install_dependencies
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+security_scan:
+  stage: security
+  image: node:${NODE_VERSION}
+  cache:
+    <<: *global_cache
+  script:
+    - npm audit --audit-level high
+    - Write-Host "Moderate vulnerabilities:"
+    - |
+      try {
+        npm audit --audit-level moderate
+      } catch {
+        Write-Host "Moderate issues found - please fix before merging to main"
+      }
+  dependencies:
+    - install_dependencies
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+docker_deploy:
+  stage: docker_deploy
+  when: manual
+  script:
+    - docker --version
+
+  # Generate timestamp
+    - $timestamp = Get-Date -Format "yyyyMMddHHmm"
+    - $CONTAINER_NAME="cf-frontend-$timestamp"
+
+    - docker build -t frontend-test-${CI_COMMIT_SHA} .
+    - Write-Host "Docker build successful"
+    # Run container with timestamp-based name (NO conflicts anymore)
+    - docker run -d --name $CONTAINER_NAME -p 3000:3000 frontend-test-${CI_COMMIT_SHA}
+
+    - Start-Sleep -Seconds 15
+
+    - |
+      try {
+        Invoke-WebRequest -Uri "http://localhost:3000" -UseBasicParsing
+        Write-Host "App is responding successfully"
+      } catch {
+        Write-Host "App did not respond"
+        docker logs $CONTAINER_NAME
+        exit 1
+      } finally {
+        Write-Host "Stopping container..."
+        docker stop $CONTAINER_NAME 2>$null
+        Write-Host "Container stopped (but not removed)"
+      }
+
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH =~ /^francesco\/.*/
+    - if: $CI_COMMIT_BRANCH =~ /^Marko\/.*/

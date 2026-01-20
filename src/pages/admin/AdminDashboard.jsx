@@ -1,0 +1,72 @@
+import AdminSidebar from "../../components/admin/AdminSidebar.jsx";
+import AdminCards from "../../components/admin/AdminCards.jsx";
+import AdminActivityLog from "../../components/admin/AdminActivityLog.jsx";
+import ActiveUsersCard from "../../components/admin/ActiveUsersCard.jsx";
+
+export default function AdminDashboard() {
+
+  // simple test data for activity log
+  const logs = [
+  { text: "Course Java was deleted", time: "2 min ago", type: "courses" },
+  { text: "User Joshua was suspended", time: "10 min ago", type: "users" },
+  { text: "Feedback #42 marked as reviewed", time: "30 min ago", type: "feedback" },
+];
+
+  // Unused vars
+  // const activeChart = [
+  //   { value: 40 }, { value: 50 }, { value: 55 }, { value: 61 }
+  // ];
+
+
+  return (
+    <div className="container-fluid mt-4">
+
+      <div className="row">
+
+        {/* Left sidebar with admin links */}
+        <div className="col-md-3 mb-4">
+          <AdminSidebar />
+        </div>
+
+        {/* Main admin area */}
+        <div className="col-md-9">
+          <div className="card shadow-sm">
+            <div className="card-body">
+
+              {/* Welcome text */}
+              <h4 className="mb-3">Welcome Admin</h4>
+
+              {/* Cards */}
+              <div className="row mt-4">
+
+                <AdminCards
+                  title="Total Users"
+                  type="users"
+                  preview={<p>Total registered users (last 7 days)</p>}
+                  
+                />
+
+                <AdminCards
+                  title="Total Courses"
+                  type="courses"
+                  preview={<p>Courses created in last 7 days</p>}
+                  
+                />
+
+                {/* Active users card */}
+                <ActiveUsersCard />
+
+
+              </div>
+
+              {/* Logs */}
+              <AdminActivityLog logs={logs} />
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
