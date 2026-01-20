@@ -70,7 +70,7 @@ export default function CoursesPage() {
       fetchCourses();
       toast.success("Successfully enrolled!");
     } catch (err) {
-      const errorMessage = err.response?.data?.message || "Failed to enroll";
+      const errorMessage = err.response?.data?.message || err.response?.data || "Failed to enroll";
       toast.error(errorMessage);
     }
   };

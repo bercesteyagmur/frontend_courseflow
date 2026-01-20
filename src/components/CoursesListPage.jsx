@@ -178,7 +178,7 @@ const CoursesListPage = ({
                     isExpanded={expanded}
                     onToggleExpand={() => toggleExpand(courseId)}
                     {...extraProps}
-                    onEnrollInCourse={handleEnrollInCourse(courseId)}
+                    onEnrollInCourse={() => handleEnrollInCourse(courseId)}
                   />
                 </div>
               );
