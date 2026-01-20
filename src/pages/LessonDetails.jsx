@@ -8,6 +8,16 @@ const LessonDetails = () => {
     const { courseId, lessonId } = useParams();
     const navigate = useNavigate();
     const { lesson, loading, error } = useLessonDetails(courseId, lessonId);
+    const { auth } = useAuth();
+
+    // Determine the correct dashboard based on user role
+    const getDashboardPath = () => {
+        const role = auth?.role;
+        if (role === "ROLE_TEACHER" || role === "ROLE_ADMIN") {
+            return "/dashboard/teacher";
+        }
+        return "/dashboard/student";
+    };
 
     return (
         <main className="py-4" style={{ backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
