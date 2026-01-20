@@ -8,9 +8,11 @@ import CoursesListPage from "../components/CoursesListPage";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
 
 
+
 const StudentCourses = ({ mode = "all" }) => {
     const { auth } = useAuth();
     const navigate = useNavigate();
+    
 
     const axiosPrivate = useAxiosPrivate();
 
