@@ -82,6 +82,7 @@ export default function SkillGraphPage() {
    <SkillGraph
     skills={allSkills}
     courseSkillMap={courseSkillMap}
+    pathSkillIds={pathSkillIds}
     selectedSkillId={selectedSkillId}
     showCoursesForSkillId={showCoursesForSkillId}
     onSkillClick={handleSkillClick}
