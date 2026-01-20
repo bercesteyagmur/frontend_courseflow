@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import useLessonDetails from "../hooks/useLessonDetails";
 import LessonContentRenderer from "../components/LessonContentRenderer";
 import { FiArrowLeft, FiBook, FiBookOpen, FiAlertCircle } from "react-icons/fi";
+//
 // import useAuth from "../hooks/useAuth";
 
 const LessonDetails = () => {
