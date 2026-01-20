@@ -139,7 +139,7 @@ function AppContent() {
               <Route
                 element={
                   <RequiredAuth
-                    allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT"]}
+                    allowedRoles={["ROLE_TEACHER", "ROLE_STUDENT", "ROLE_ADMIN"]}
                   />
                 }
               >

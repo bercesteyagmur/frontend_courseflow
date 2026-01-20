@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import SkillGraph from "./SkillGraph";
 import { SkillGraphDto } from "./types/SkillGraphDto";
-import {getAllSkillGraph, getPathToGoal,getCourseSkillGraph, } from "../../api/skillGraphApi";
 import { CourseMetaDto } from "./types/CourseMetaDto";
 
+import {
+  getAllSkillsFromPostgres, // BASE GRAPH (PostgreSQL)
+  getPathToGoal,            // PATH overlay (Neo4j)
+  getCourseSkillGraph       // Course relations
+} from "../../api/skillGraphApi"
 /*
 HERE:
 - data is fetched from backend
@@ -26,34 +30,32 @@ export default function SkillGraphPage() {
   useEffect(function () { loadInitialData();}, []);
 
    // fetches datas from backend and resets the page state.
-  async function loadInitialData() {
-    // fetch all skills including prerequisite relationships
-    const allSkillGraphData = await getAllSkillGraph();
-     // fetch list of skill-course relations
-    const skillCourseRelations = await getCourseSkillGraph();
+ async function loadInitialData() {
+  // 1️⃣ BASE GRAPH — tüm skill’ler (PostgreSQL)
+  const allSkillsFromDb = await getAllSkillsFromPostgres();
 
-    //this function convers course rows into a map:  skillId -> list of courses
-    const coursesGroupedBySkillId: { [key: number]: CourseMetaDto[] } = {};
-    for (let i = 0; i < skillCourseRelations.length; i++) {
-      const relation = skillCourseRelations[i];
-      // initialize array if this skillId is seen for the first time
-      if (!coursesGroupedBySkillId[relation.skillId]) {
-        coursesGroupedBySkillId[relation.skillId] = [];
-      }
-      // add course information under the correct skillId
-     coursesGroupedBySkillId[relation.skillId].push({
-        courseId: relation.courseId,
-        courseName: relation.courseName,
-        courseDescription: relation.courseDescription,
-      });
+  // 2️⃣ Course–Skill relations (değişmedi)
+  const skillCourseRelations = await getCourseSkillGraph();
+
+  const coursesGroupedBySkillId: { [key: number]: CourseMetaDto[] } = {};
+  for (const relation of skillCourseRelations) {
+    if (!coursesGroupedBySkillId[relation.skillId]) {
+      coursesGroupedBySkillId[relation.skillId] = [];
     }
-
-    setAllSkills(allSkillGraphData);
-    setCourseSkillMap(coursesGroupedBySkillId);
-    setSelectedSkillId(null);
-    setPathSkillIds([]);
-    setShowCoursesForSkillId(null);
+    coursesGroupedBySkillId[relation.skillId].push({
+      courseId: relation.courseId,
+      courseName: relation.courseName,
+      courseDescription: relation.courseDescription,
+    });
   }
+
+  // 3️⃣ STATE’leri set et
+  setAllSkills(allSkillsFromDb);   // 🔥 ARTIK BOŞ KALMAZ
+  setCourseSkillMap(coursesGroupedBySkillId);
+  setSelectedSkillId(null);
+  setPathSkillIds([]);
+  setShowCoursesForSkillId(null);
+}
 
   async function handleSkillClick(skillId: number) {
     //first click -> generate path
