@@ -1,13 +1,13 @@
 ﻿import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Modal, Button } from "react-bootstrap";
+import { Modal, Button, Toast } from "react-bootstrap";
 import useCourseDetails from "../hooks/useCourseDetails";
 import LessonList from "../components/LessonList";
 import { ReportModal } from "../components/ReportModal";
 import API from "../api/API";
 import useAuth from "../hooks/useAuth";
 import useAxiosPrivate from "../hooks/useAxiosPrivate";
-import { toast } from "react-toastify";
+import { ToastContainer, toast } from 'react-toastify';
 
 const CourseDetails = () => {
   const { courseId } = useParams();
@@ -34,17 +34,40 @@ const CourseDetails = () => {
     navigate(`/student/courses/${courseId}/lessons/${lessonId}`);
   };
 
-  const handleReportSubmit = (data) => {
-    const payload = {
-      ...data,
-      courseId: courseId,
-    };
-    try {
-      API.post("report/create", payload);
-    } catch (error) {
-      console.error("Error loading course:", error);
-    }
+const handleReportSubmit = async (data) => {
+  const payload = {
+    ...data,
+    courseId: courseId,
   };
+
+  try {
+    await API.post("report/create", payload);
+
+    toast.success(
+      <div>
+        <strong>Rapport sent!</strong>
+        <p className="small mb-0">
+          your report has been send.
+        </p>
+      </div>,
+      {
+        position: "top-right",
+        autoClose: 4000,
+      }
+    );
+
+    setShowReport(false);
+  } catch (error) {
+    console.error("Failed to create report:", error);
+
+    toast.error(
+      error.response?.data?.message || "Rapport verzenden mislukt",
+      {
+        position: "top-right",
+      }
+    );
+  }
+};
 
   const handleCompleteCourse = async () => {
     try {
@@ -65,7 +88,7 @@ const CourseDetails = () => {
         setAcquiredSkills(skillsAcquired);
         setShowSkillModal(true);
       } else {
-        toast.info(
+        toast(
           "Course completed! You already have all the skills from this course."
         );
       }
@@ -133,7 +156,9 @@ const CourseDetails = () => {
         </Modal.Footer>
       </Modal>
 
+      
       <main className="py-4">
+        <ToastContainer/>
         <div className="container">
           <div className="mb-3 d-flex flex-wrap gap-3 align-items-center">
             <button
